@@ -243,9 +243,9 @@
       </div>
       <nav class="nav" aria-label="Secciones">
         <button class="nav-btn active" data-view="overview" type="button"><span>Resumen ejecutivo</span></button>
-        <button class="nav-btn" data-view="monitors" type="button"><span>Servicios (12 tipos)</span><span id="c-mon" class="tag">13</span></button>
+        <button class="nav-btn" data-view="monitors" type="button"><span>Servicios (15 tipos)</span><span id="c-mon" class="tag">16</span></button>
         <button class="nav-btn" data-view="incidents" type="button"><span>Incidentes</span><span id="c-inc" class="badge b-down">1</span></button>
-        <button class="nav-btn" data-view="reports" type="button"><span>Informes SLA</span></button>
+        <button class="nav-btn" data-view="reports" type="button"><span>Informes SLA y Auditoría</span></button>
         <button class="nav-btn" data-view="alerts" type="button"><span>Alertas y mantenimiento</span></button>
         <button class="nav-btn" data-view="catalog" type="button"><span>Catálogo y planes</span></button>
       </nav>
@@ -325,7 +325,7 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h2>Informe ejecutivo de disponibilidad SLA</h2>
+              <h2>Informe ejecutivo de disponibilidad SLA y Auditoría Inicial</h2>
               <div style="font-size:12px;color:var(--muted);margin-top:2px">Contabiliza por separado las ventanas de mantenimiento e intervalos sin datos.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -335,7 +335,8 @@
                 <option value="30">Últimos 30 días</option>
               </select>
               <button id="btn-md" class="btn btn-secondary btn-sm" type="button">Descargar Markdown</button>
-              <button id="btn-pdf" class="btn btn-primary btn-sm" type="button">Imprimir / Guardar PDF</button>
+              <button id="btn-pdf" class="btn btn-secondary btn-sm" type="button">Imprimir SLA PDF</button>
+              <button id="btn-audit-pdf" class="btn btn-primary btn-sm" type="button">Informe Auditoría Inicial (PDF)</button>
             </div>
           </div>
           <div id="rep-body" class="stack"></div>
@@ -374,8 +375,8 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h2>12 tipos de servicio supervisados por MiauWatch</h2>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px">Cobertura integral desde la tienda online hasta el correo corporativo y los backups nocturnos.</div>
+              <h2>15 tipos de servicio supervisados por MiauWatch</h2>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">Cobertura integral: web, APIs, SSL, cabeceras, archivos expuestos, RDAP, listas negras RBL, correo, DNS, puertos y backups.</div>
             </div>
           </div>
           <div id="cat-cards" class="grid-3"></div>
@@ -395,7 +396,7 @@
               <div style="font-size:12.5px;color:var(--muted)">Ideal para web corporativa, SSL y correo.</div>
               <ul class="plan-list">
                 <li>Hasta 15 servicios monitorizados</li>
-                <li>Web, SSL, DNS y Salud de Correo</li>
+                <li>Web, SSL, RDAP, DNS y Salud de Correo</li>
                 <li>Comprobaciones cada 5 minutos</li>
                 <li>Alertas por Email y Telegram</li>
                 <li>Informe SLA mensual en PDF/Markdown</li>
@@ -404,13 +405,13 @@
             <div class="plan-card featured">
               <div class="label-xs" style="color:var(--brand)">Recomendado · Ecommerce / Empresa</div>
               <h3 style="margin:0;font-size:18px">Plan Pro</h3>
-              <div style="font-size:12.5px;color:var(--muted)">Cobertura completa de los 12 pilares críticos.</div>
+              <div style="font-size:12.5px;color:var(--muted)">Cobertura completa de los 15 servicios críticos.</div>
               <ul class="plan-list">
-                <li>Hasta 60 servicios (12 tipologías)</li>
+                <li>Hasta 60 servicios (15 tipologías)</li>
                 <li>Comprobaciones cada 60 segundos</li>
                 <li>Página de estado pública marca blanca</li>
-                <li>Auditoría continua de cabeceras y SPF/DMARC</li>
-                <li>Alertas Telegram, Slack, Webhook y Email</li>
+                <li>Auditoría continua: cabeceras, RBL, RDAP y fugas</li>
+                <li>Informe Ejecutivo de Auditoría Inicial PDF</li>
               </ul>
             </div>
             <div class="plan-card">
@@ -481,6 +482,9 @@
         { type: "smtp", label: "Servidor SMTP y STARTTLS", cat: "correo", desc: "Comprueba banner 220 y negociación de cifrado STARTTLS del servidor de correo.", interval: 300 },
         { type: "tcp", label: "Puerto TCP y Servicios de Red", cat: "infraestructura", desc: "Supervisa conectividad y latencia de VPN, bases de datos, SSH o pasarelas.", interval: 60 },
         { type: "domain_whois", label: "Autoridad de Dominio (NS/SOA)", cat: "infraestructura", desc: "Vigila redundancia de servidores NS y coherencia de la zona SOA.", interval: 3600 },
+        { type: "domain_rdap", label: "Caducidad Real de Dominio (RDAP)", cat: "infraestructura", desc: "Consulta el registro RDAP oficial para alertar antes de que caduque el dominio o pierda bloqueo.", interval: 43200 },
+        { type: "email_rbl", label: "Listas Negras de Correo (DNSBL / RBL)", cat: "correo", desc: "Comprueba si las IPs de correo aparecen en Spamhaus, Barracuda, SpamCop o SORBS.", interval: 3600 },
+        { type: "exposed_files", label: "Archivos Sensibles Expuestos", cat: "seguridad", desc: "Comprobación pasiva frente a fugas de /.env, /.git/HEAD, /phpinfo.php o /backup.sql.", interval: 21600 },
         { type: "heartbeat", label: "Heartbeat / Backups y Cron", cat: "procesos", desc: "Monitor push (dead-man's switch) para copias nocturnas y procesos programados.", interval: 86400 },
       ];
 
@@ -500,8 +504,11 @@
           { id: "m5", name: "Certificado SSL · tienda.nortetech.es", type: "ssl", cat: "seguridad", target: "tienda.nortetech.es:443", status: "degraded", latency: 64, interval: 3600, paused: false, sslDays: 14, summary: "Renovar SSL pronto: 14 días restantes (TLSv1.3 · Let's Encrypt)", bars: mkBars(i => i >= 18 ? "degraded" : "up"), uptime: 100.0, recs: ["Verificar renovación automática ACME/Certbot antes del umbral crítico de 7 días."] },
           { id: "m6", name: "Certificado SSL · api.nortetech.es", type: "ssl", cat: "seguridad", target: "api.nortetech.es:443", status: "up", latency: 52, interval: 3600, paused: false, sslDays: 74, summary: "SSL válido (74 días, TLSv1.3, DigiCert)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m7", name: "Auditoría Cabeceras Seguridad · Portal Clientes", type: "security_headers", cat: "seguridad", target: "https://clientes.nortetech.es", status: "up", latency: 185, interval: 3600, paused: false, secScore: 90, secGrade: "A", summary: "Seguridad HTTP Grado A (90/100) · 1 cabecera pendiente", bars: mkBars(() => "up"), uptime: 100.0, recs: ["Añadir cabecera Permissions-Policy para restringir APIs del navegador."] },
+          { id: "m14", name: "Auditoría de Archivos Sensibles Expuestos", type: "exposed_files", cat: "seguridad", target: "https://www.nortetech.es", status: "up", latency: 162, interval: 21600, paused: false, secScore: 100, secGrade: "A+", summary: "Sin archivos sensibles expuestos (5 rutas auditadas: /.env, /.git/HEAD, /phpinfo.php, /wp-config.php.bak, /backup.sql)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m8", name: "Resolución DNS Principal (Registro A)", type: "dns", cat: "infraestructura", target: "nortetech.es", status: "up", latency: 18, interval: 300, paused: false, summary: "DNS A OK (2 registros: 198.51.100.10, 198.51.100.11)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
+          { id: "m15", name: "Caducidad de Dominio RDAP · nortetech.es", type: "domain_rdap", cat: "infraestructura", target: "nortetech.es", status: "degraded", latency: 124, interval: 43200, paused: false, rdapDays: 42, summary: "Renovar dominio pronto: 42 días restantes (Nominalia · bloqueo de transferencia activo)", bars: mkBars(i => i >= 20 ? "degraded" : "up"), uptime: 100.0, recs: ["Planificar la renovación del dominio nortetech.es (42 días restantes) y verificar auto-renovación."] },
           { id: "m9", name: "Salud de Correo Corporativo (MX / SPF / DMARC)", type: "email_security", cat: "correo", target: "nortetech.es", status: "up", latency: 41, interval: 3600, paused: false, secScore: 95, secGrade: "A+", summary: "Correo protegido: Grado A+ (95/100) · SPF -all · DMARC p=reject · DKIM OK", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
+          { id: "m16", name: "Listas Negras de Correo (DNSBL / RBL)", type: "email_rbl", cat: "correo", target: "nortetech.es", status: "up", latency: 78, interval: 3600, paused: false, secScore: 100, secGrade: "A+", summary: "Correo limpio: 0 listados en 4 listas RBL (Spamhaus, Barracuda, SpamCop, SORBS)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m10", name: "Servidor de Correo Saliente SMTP (587 STARTTLS)", type: "smtp", cat: "correo", target: "mail.nortetech.es:587", status: "up", latency: 115, interval: 300, paused: false, summary: "SMTP mail.nortetech.es:587 OK (banner 220 + STARTTLS, 115 ms)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m11", name: "Pasarela VPN Corporativa (TCP 443)", type: "tcp", cat: "infraestructura", target: "vpn.nortetech.es:443", status: "up", latency: 29, interval: 60, paused: false, summary: "TCP vpn.nortetech.es:443 abierto (29 ms)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m12", name: "Autoridad de Dominio (NS y SOA)", type: "domain_whois", cat: "infraestructura", target: "nortetech.es", status: "up", latency: 34, interval: 3600, paused: false, summary: "Dominio saludable (4 servidores NS · serial SOA 2026122001)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
@@ -719,10 +726,10 @@
       }
 
       function openAudit() {
-        openModal("Auditoría exprés de dominio cliente", `<p style="margin:0 0 12px;font-size:13px;color:var(--ink-2)">Simula el flujo de presentación comercial: introduce un dominio y MiauWatch dará de alta y evaluará sus 5 pilares públicos (Web HTTPS, Certificado SSL, Cabeceras de Seguridad, Correo MX/SPF/DMARC y Autoridad DNS).</p>
+        openModal("Auditoría exprés de dominio cliente (8 controles)", `<p style="margin:0 0 12px;font-size:13px;color:var(--ink-2)">Simula el flujo comercial en vivo: introduce un dominio y MiauWatch evaluará 8 controles críticos (Web HTTPS, SSL, Cabeceras Seguridad, Archivos Expuestos, Correo MX/SPF/DMARC, Listas Negras RBL, Caducidad RDAP y Autoridad DNS).</p>
           <form id="f-aud" class="form">
             <label class="field">Dominio de la empresa<input id="fa-d" class="input input-full" required value="empresa-cliente.es" /></label>
-            <div class="modal-foot"><button type="button" id="fa-c" class="btn btn-secondary">Cancelar</button><button type="submit" class="btn btn-primary">Auditar 5 pilares ahora</button></div>
+            <div class="modal-foot"><button type="button" id="fa-c" class="btn btn-secondary">Cancelar</button><button type="submit" class="btn btn-primary">Auditar 8 controles ahora</button></div>
           </form>`);
         $("fa-c").onclick = closeModal;
         $("f-aud").onsubmit = (e) => {
@@ -732,12 +739,83 @@
             { id: "a1" + id, name: `Web HTTPS · ${d}`, type: "http", cat: "web", target: `https://${d}`, status: "up", latency: 158, interval: 60, paused: false, summary: "HTTP 200 OK (158 ms)", bars: mkBars(() => "up"), uptime: 100, recs: [] },
             { id: "a2" + id, name: `Certificado SSL · ${d}`, type: "ssl", cat: "seguridad", target: `${d}:443`, status: "up", latency: 54, interval: 3600, paused: false, sslDays: 62, summary: "SSL válido (62 días, TLSv1.3)", bars: mkBars(() => "up"), uptime: 100, recs: [] },
             { id: "a3" + id, name: `Cabeceras Seguridad · ${d}`, type: "security_headers", cat: "seguridad", target: `https://${d}`, status: "degraded", latency: 171, interval: 3600, paused: false, secScore: 65, secGrade: "C", summary: "Seguridad HTTP Grado C (65/100) · faltan CSP y Permissions-Policy", bars: mkBars(() => "degraded"), uptime: 100, recs: ["Definir Content-Security-Policy para mitigar XSS.", "Configurar Permissions-Policy."] },
-            { id: "a4" + id, name: `Correo MX/SPF/DMARC · ${d}`, type: "email_security", cat: "correo", target: d, status: "degraded", latency: 44, interval: 3600, paused: false, secScore: 72, secGrade: "B", summary: "Correo Grado B (72/100) · DMARC en modo observación (p=none)", bars: mkBars(() => "degraded"), uptime: 100, recs: ["Endurecer DMARC de p=none a p=quarantine o p=reject."] },
-            { id: "a5" + id, name: `Autoridad DNS (NS/SOA) · ${d}`, type: "domain_whois", cat: "infraestructura", target: d, status: "up", latency: 23, interval: 3600, paused: false, summary: `Dominio ${d} saludable (2 servidores NS · SOA consistente)`, bars: mkBars(() => "up"), uptime: 100, recs: [] },
+            { id: "a4" + id, name: `Archivos Sensibles · ${d}`, type: "exposed_files", cat: "seguridad", target: `https://${d}`, status: "up", latency: 145, interval: 21600, paused: false, secScore: 100, secGrade: "A+", summary: "Sin archivos sensibles expuestos (5 rutas auditadas · Grado A+)", bars: mkBars(() => "up"), uptime: 100, recs: [] },
+            { id: "a5" + id, name: `Correo MX/SPF/DMARC · ${d}`, type: "email_security", cat: "correo", target: d, status: "degraded", latency: 44, interval: 3600, paused: false, secScore: 72, secGrade: "B", summary: "Correo Grado B (72/100) · DMARC en modo observación (p=none)", bars: mkBars(() => "degraded"), uptime: 100, recs: ["Endurecer DMARC de p=none a p=quarantine o p=reject."] },
+            { id: "a6" + id, name: `Listas Negras RBL · ${d}`, type: "email_rbl", cat: "correo", target: d, status: "up", latency: 69, interval: 3600, paused: false, secScore: 100, secGrade: "A+", summary: "Correo limpio: 0 listados en 4 listas DNSBL/RBL", bars: mkBars(() => "up"), uptime: 100, recs: [] },
+            { id: "a7" + id, name: `Caducidad Dominio RDAP · ${d}`, type: "domain_rdap", cat: "infraestructura", target: d, status: "degraded", latency: 112, interval: 43200, paused: false, rdapDays: 38, summary: `Renovar dominio pronto: 38 días restantes (${d} · RDAP)`, bars: mkBars(() => "degraded"), uptime: 100, recs: [`Activar auto-renovación y bloqueo de transferencia para ${d}.`] },
+            { id: "a8" + id, name: `Autoridad DNS (NS/SOA) · ${d}`, type: "domain_whois", cat: "infraestructura", target: d, status: "up", latency: 23, interval: 3600, paused: false, summary: `Dominio ${d} saludable (2 servidores NS · SOA consistente)`, bars: mkBars(() => "up"), uptime: 100, recs: [] },
             ...state.monitors,
           ];
           closeModal(); renderAll(); switchView("monitors");
-          toast(`Auditoría completada sobre ${d}: 5 pilares evaluados.`);
+          toast(`Auditoría completada sobre ${d}: 8 controles evaluados. Abre «Informes» para el PDF ejecutivo.`);
+        };
+      }
+
+      function openExecutiveAuditReport() {
+        const gradeOf = (s) => s >= 95 ? "A+" : s >= 85 ? "A" : s >= 70 ? "B" : s >= 55 ? "C" : s >= 40 ? "D" : "F";
+        const scoreOf = (m) => m.secScore != null ? m.secScore : m.status === "up" ? 100 : m.status === "degraded" ? 65 : 15;
+        const pillarDefs = [
+          ["Disponibilidad Web y APIs", ["http", "http_keyword", "http_json", "latency_sla", "tcp"]],
+          ["Cifrado y Certificados SSL/TLS", ["ssl"]],
+          ["Seguridad Web y Fugas de Archivos", ["security_headers", "exposed_files"]],
+          ["Correo Corporativo y Listas Negras RBL", ["email_security", "email_rbl", "smtp"]],
+          ["Dominio (RDAP), DNS y Backups", ["domain_rdap", "domain_whois", "dns", "heartbeat"]],
+        ];
+        const pillars = pillarDefs.map(([title, types]) => {
+          const items = state.monitors.filter(m => types.includes(m.type));
+          const avg = items.length ? Math.round(items.reduce((a, m) => a + scoreOf(m), 0) / items.length) : 100;
+          return { title, count: items.length, score: avg, grade: gradeOf(avg) };
+        });
+        const globalScore = Math.round(pillars.reduce((a, p) => a + p.score, 0) / pillars.length);
+        const globalGrade = gradeOf(globalScore);
+        const risks = state.monitors
+          .filter(m => m.status === "down" || m.status === "degraded" || (m.recs && m.recs.length))
+          .map(m => ({
+            prio: m.status === "down" ? "ALTA" : m.status === "degraded" ? "MEDIA" : "BAJA",
+            cls: m.status === "down" ? "b-down" : m.status === "degraded" ? "b-degraded" : "b-maintenance",
+            name: m.name,
+            finding: m.summary,
+            action: (m.recs && m.recs[0]) || "Revisar y normalizar el servicio.",
+          }));
+
+        openModal("Informe Ejecutivo de Auditoría Inicial (Pre-venta)", `<div class="stack">
+          <div class="sub-card">
+            <div>
+              <div class="label-xs" style="color:var(--brand)">Diagnóstico de Salud Digital</div>
+              <strong style="font-size:16px">NorteTech Comercio Digital S.L.</strong>
+              <div style="font-size:12px;color:var(--muted)">${state.monitors.length} controles evaluados en 5 pilares ejecutivos</div>
+            </div>
+            <div style="text-align:center;padding:8px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border)">
+              <div style="font-size:26px;font-weight:800;line-height:1;color:var(--brand)">${globalGrade}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${globalScore}/100</div>
+            </div>
+          </div>
+          <div>
+            <div class="label-xs" style="margin-bottom:6px">Puntuación por pilar de negocio</div>
+            <div class="stack">${pillars.map(p => `<div class="sub-card"><div><strong>${esc(p.title)}</strong><div style="font-size:12px;color:var(--muted)">${p.count} controles</div></div><span class="badge ${p.score >= 85 ? "b-up" : p.score >= 60 ? "b-degraded" : "b-down"}">${p.score}/100 · Grado ${p.grade}</span></div>`).join("")}</div>
+          </div>
+          <div>
+            <div class="label-xs" style="margin-bottom:6px">Riesgos priorizados y plan de remediación</div>
+            <div class="table-wrap"><table><thead><tr><th>Prioridad</th><th>Servicio y hallazgo</th><th>Acción recomendada</th></tr></thead><tbody>
+              ${risks.slice(0, 6).map(r => `<tr><td><span class="badge ${r.cls}">${r.prio}</span></td><td><strong>${esc(r.name)}</strong><div style="font-size:11.5px;color:var(--muted)">${esc(r.finding)}</div></td><td>${esc(r.action)}</td></tr>`).join("")}
+            </tbody></table></div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" id="aud-dl-md" class="btn btn-secondary">Descargar Markdown</button>
+            <button type="button" onclick="window.print()" class="btn btn-primary">Imprimir / Guardar PDF</button>
+          </div>
+        </div>`);
+        $("aud-dl-md").onclick = () => {
+          const md = [
+            "# Informe Ejecutivo de Auditoría Digital Inicial — NorteTech Comercio Digital S.L.",
+            `Nota global: **${globalGrade} (${globalScore}/100)** · Controles evaluados: ${state.monitors.length}`,
+            "", "## Pilares",
+            ...pillars.map(p => `- **${p.title}**: ${p.score}/100 (Grado ${p.grade})`),
+            "", "## Riesgos priorizados",
+            ...risks.map(r => `- [${r.prio}] **${r.name}**: ${r.action}`),
+          ].join("\n");
+          const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" })); a.download = "miauwatch-auditoria-inicial.md"; a.click();
+          toast("Informe de Auditoría Inicial descargado en Markdown.");
         };
       }
 
@@ -793,6 +871,7 @@
         toast("Informe Markdown descargado.");
       };
       $("btn-pdf").onclick = () => window.print();
+      $("btn-audit-pdf").onclick = openExecutiveAuditReport;
       $("ch-list").onclick = (e) => { const id = e.target.dataset.tch; if (!id) return; const c = state.channels.find(x => x.id === id); state.deliveries.unshift({ ts: "2026-12-22 14:03", event: "test", status: "simulated", detail: `Prueba enviada a ${c.name} (${c.target})` }); renderAlerts(); toast(`Prueba registrada en ${c.name}.`); };
       $("btn-ch").onclick = () => {
         openModal("Añadir canal de alerta", `<form id="f-ch" class="form">
