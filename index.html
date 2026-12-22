@@ -523,18 +523,26 @@
     }
     .toast {
       position: fixed;
-      right: 22px;
-      bottom: 22px;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 70;
       background: var(--surface-elevated);
       color: var(--ink);
       border: 1px solid var(--border-strong);
-      padding: 11px 16px;
+      padding: 10px 16px;
       border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 500;
       box-shadow: var(--shadow);
     }
+    .pulse-row { cursor: pointer; padding: 6px 8px; margin: 0 -8px; border-radius: var(--radius-sm); transition: background 0.14s ease; }
+    .pulse-row:hover { background: var(--surface-elevated); }
+    .timing-box { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 14px; margin: 12px 0; }
+    .timing-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--border); margin: 10px 0; gap: 2px; }
+    .timing-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--ink-muted); }
+    .timing-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+    .reliability-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
 
     @media (max-width: 1024px) {
       .shell { grid-template-columns: 1fr; }
@@ -995,6 +1003,18 @@
     </div>
   </div>
 
+  <!-- MODAL: DIAGNÓSTICO DE SERVICIO -->
+  <div id="modal-detail" class="modal hidden">
+    <div class="modal-bg" onclick="closeModals()"></div>
+    <div class="modal-box" style="max-width:640px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 id="detail-title" style="margin:0;font-family:var(--font-display);font-size:18px">Diagnóstico del servicio</h2>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()">✕</button>
+      </div>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -1010,10 +1030,10 @@
     const brandState = { ...PRESETS.miau };
 
     const monitors = [
-      { id: 1, name: "Web Corporativa Principal", short: "Web", type: "http", cat: "web", target: "https://www.nortetech.es", status: "up", latency: 142, uptime: 99.98, summary: "HTTP 200 OK · sin redirecciones rotas", key: true },
-      { id: 2, name: "Tienda Online · Catálogo", short: "Tienda", type: "http_keyword", cat: "web", target: "https://tienda.nortetech.es", status: "up", latency: 238, uptime: 99.95, summary: "Texto 'Añadir al carrito' presente", key: true },
-      { id: 3, name: "API ERP y Facturación", short: "API ERP", type: "http_json", cat: "apis", target: "https://api.nortetech.es/v2/health", status: "up", latency: 96, uptime: 99.91, summary: "JSON OK (database.status = ok)", key: true },
-      { id: 4, name: "Pasarela de Checkout", short: "Checkout", type: "latency_sla", cat: "apis", target: "https://tienda.nortetech.es/checkout", status: "degraded", latency: 780, uptime: 99.40, summary: "Algo lento: 780 ms (meta <= 500 ms)", key: true },
+      { id: 1, name: "Web Corporativa Principal", short: "Web", type: "http", cat: "web", target: "https://www.nortetech.es", status: "up", latency: 142, uptime: 99.98, summary: "HTTP 200 OK · sin redirecciones rotas", key: true, timing: { dns_ms: 14, tcp_ms: 19, tls_ms: 28, ttfb_ms: 68, download_ms: 13, total_ms: 142 } },
+      { id: 2, name: "Tienda Online · Catálogo", short: "Tienda", type: "http_keyword", cat: "web", target: "https://tienda.nortetech.es", status: "up", latency: 238, uptime: 99.95, summary: "Texto 'Añadir al carrito' presente", key: true, timing: { dns_ms: 16, tcp_ms: 22, tls_ms: 34, ttfb_ms: 142, download_ms: 24, total_ms: 238 } },
+      { id: 3, name: "API ERP y Facturación", short: "API ERP", type: "http_json", cat: "apis", target: "https://api.nortetech.es/v2/health", status: "up", latency: 96, uptime: 99.91, summary: "JSON OK (database.status = ok)", key: true, timing: { dns_ms: 11, tcp_ms: 16, tls_ms: 24, ttfb_ms: 39, download_ms: 6, total_ms: 96 } },
+      { id: 4, name: "Pasarela de Checkout", short: "Checkout", type: "latency_sla", cat: "apis", target: "https://tienda.nortetech.es/checkout", status: "degraded", latency: 780, uptime: 99.40, summary: "Algo lento: 780 ms (meta <= 500 ms)", key: true, timing: { dns_ms: 15, tcp_ms: 21, tls_ms: 32, ttfb_ms: 684, download_ms: 28, total_ms: 780 } },
       { id: 5, name: "Certificado SSL · tienda.nortetech.es", short: "SSL Tienda", type: "ssl", cat: "seguridad", target: "tienda.nortetech.es:443", status: "degraded", latency: 64, uptime: 100, sslDays: 14, expiryHint: "Renovar antes del 5 de enero", summary: "Quedan 14 días (Let's Encrypt · TLS 1.3)" },
       { id: 6, name: "Certificado SSL · api.nortetech.es", short: "SSL API", type: "ssl", cat: "seguridad", target: "api.nortetech.es:443", status: "up", latency: 52, uptime: 100, sslDays: 74, expiryHint: "Sin urgencia por ahora", summary: "Válido 74 días más (DigiCert · TLS 1.3)" },
       { id: 7, name: "Cabeceras de Seguridad Web", short: "Cabeceras", type: "security_headers", cat: "seguridad", target: "https://www.nortetech.es", status: "up", latency: 185, uptime: 100, score: 94, summary: "Grado A (94/100) · HSTS y CSP activos" },
@@ -1086,8 +1106,61 @@
     function closeModals() {
       $("modal-audit").classList.add("hidden");
       $("modal-add").classList.add("hidden");
+      $("modal-detail").classList.add("hidden");
     }
     window.closeModals = closeModals;
+
+    function openDetail(id) {
+      const m = monitors.find(x => x.id === id);
+      if (!m) return;
+      $("detail-title").textContent = m.name;
+      let timingHtml = "";
+      if (m.timing) {
+        const t = m.timing;
+        const parts = [
+          { key: "dns_ms", label: "DNS", color: "#5B9BF8" },
+          { key: "tcp_ms", label: "TCP", color: "#8B80F9" },
+          { key: "tls_ms", label: "TLS", color: "#2FB37C" },
+          { key: "ttfb_ms", label: "TTFB (servidor)", color: "#E06D3B" },
+          { key: "download_ms", label: "Descarga", color: "#E2A336" }
+        ].filter(p => (t[p.key] || 0) > 0);
+        const sum = parts.reduce((a, p) => a + t[p.key], 0) || t.total_ms;
+        const diag = t.ttfb_ms > 300 && t.ttfb_ms / sum >= 0.6
+          ? "Cuello de botella en servidor / base de datos (TTFB): DNS (15 ms) y TLS (32 ms) responden rápido."
+          : "Tiempos equilibrados entre red, cifrado TLS y respuesta del servidor.";
+        timingHtml = `<div class="timing-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:13px">Desglose de respuesta (DNS · TCP · TLS · TTFB)</strong>
+            <span class="mono" style="font-size:12px">Total: ${t.total_ms} ms</span>
+          </div>
+          <div class="timing-bar">
+            ${parts.map(p => `<span style="width:${Math.max(3, Math.round((t[p.key] / sum) * 100))}%;background:${p.color}" title="${p.label}: ${t[p.key]} ms"></span>`).join("")}
+          </div>
+          <div class="timing-legend">
+            ${parts.map(p => `<span><span class="timing-swatch" style="background:${p.color}"></span>${p.label}: <strong class="mono">${t[p.key]} ms</strong></span>`).join("")}
+          </div>
+          <div class="muted-sm" style="margin-top:8px">${esc(diag)}</div>
+        </div>`;
+      }
+      $("detail-body").innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          ${badge(m.status)} <span class="type-chip">${esc(m.type)}</span> <span class="type-chip mono">${esc(m.target)}</span>
+        </div>
+        <div class="reliability-pills">
+          <span class="type-chip">Canary salida: 1.1.1.1 / 9.9.9.9 OK</span>
+          <span class="type-chip">Reconfirmación: 5 s</span>
+          <span class="type-chip">Cierre tras 2 OK seguidos</span>
+          <span class="type-chip">Detección falsos 200 OK</span>
+        </div>
+        <p style="margin:6px 0 10px;font-size:13.5px">${esc(m.summary)}</p>
+        ${timingHtml}
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="recheck(${m.id});openDetail(${m.id})">Comprobar ahora</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()">Cerrar</button>
+        </div>`;
+      $("modal-detail").classList.remove("hidden");
+    }
+    window.openDetail = openDetail;
 
     function updateClock() {
       const now = new Date();
@@ -1273,7 +1346,7 @@
           else if (m.status === "degraded" && idx >= 19) st = "degraded";
           return `<span class="pulse-bar" style="background:${STATUS_META[st].color}" title="${esc(m.name)} · muestra #${idx + 1}"></span>`;
         }).join("");
-        return `<div class="pulse-row">
+        return `<div class="pulse-row" onclick="openDetail(${m.id})" title="Pulsa para ver desglose DNS/TCP/TLS/TTFB">
           <div class="pulse-row-top">
             <div><strong>${esc(m.name)}</strong></div>
             <div style="display:flex;align-items:center;gap:8px">
@@ -1335,7 +1408,8 @@
             <div style="font-size:13px">${esc(m.summary)}</div>
             <div class="muted-sm mono">${m.latency !== null ? `${m.latency} ms · ` : ""}7d: ${m.uptime.toFixed(2).replace(".", ",")}%</div>
           </div>
-          <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-ghost" type="button" onclick="openDetail(${m.id})">Diagnóstico</button>
             <button class="btn btn-sm btn-secondary" type="button" onclick="recheck(${m.id})">Comprobar</button>
           </div>
         </div>`).join("") || `<div class="panel muted-sm" style="text-align:center">No hay servicios que coincidan con esa búsqueda.</div>`;
