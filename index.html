@@ -3,134 +3,166 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MiauWatch · Demo Comercial Interactiva de Monitorización y SLA</title>
-  <meta name="description" content="Demo interactiva de MiauWatch: monitorización comercial de 12 tipos de servicio (Web, APIs, SSL, Cabeceras de Seguridad, DNS, Correo MX/SPF/DMARC, SMTP, TCP y Backups), página de estado marca blanca e informes SLA." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='700' fill='%23fff'%3EMW%3C/text%3E%3C/svg%3E" />
+  <title>MiauWatch · Suite Comercial de Telemetría, SLA y Marca Blanca</title>
+  <meta name="description" content="Demo interactiva de MiauWatch: 15 tipos de comprobación en tiempo real, telemetría visual, Marca Blanca para agencias, Calculadora ROI e Informes Ejecutivos SLA y Auditoría PDF." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090D16'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='700' fill='%230EA5E9'%3EMW%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #F8FAFC;
+      --bg: #090D16;
+      --surface: #101726;
+      --elevated: #151F32;
+      --subtle: #1B2840;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --ink: #F8FAFC;
+      --ink-2: #CBD5E1;
+      --muted: #94A3B8;
+      --brand: #0EA5E9;
+      --brand-ink: #090D16;
+      --up: #10B981;
+      --up-bg: rgba(16, 185, 129, 0.14);
+      --deg: #F59E0B;
+      --deg-bg: rgba(245, 158, 11, 0.15);
+      --down: #EF4444;
+      --down-bg: rgba(239, 68, 68, 0.15);
+      --maint: #38BDF8;
+      --maint-bg: rgba(56, 189, 248, 0.14);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --bg: #F4F7FB;
       --surface: #FFFFFF;
-      --subtle: #F1F5F9;
+      --elevated: #F8FAFC;
+      --subtle: #EDF2F8;
       --border: #E2E8F0;
       --border-strong: #CBD5E1;
       --ink: #0F172A;
-      --ink-2: #475569;
+      --ink-2: #334155;
       --muted: #64748B;
-      --brand: #0284C7;
-      --brand-hover: #0369A1;
-      --brand-soft: #E0F2FE;
+      --brand-ink: #FFFFFF;
       --up: #059669;
       --up-bg: #ECFDF5;
       --deg: #D97706;
       --deg-bg: #FFFBEB;
       --down: #DC2626;
       --down-bg: #FEF2F2;
-      --maint: #2563EB;
-      --maint-bg: #EFF6FF;
+      --maint: #0284C7;
+      --maint-bg: #E0F2FE;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    [data-theme="dark"] {
-      --bg: #0B1120;
-      --surface: #111827;
-      --subtle: #1E293B;
-      --border: #1F2937;
-      --border-strong: #334155;
-      --ink: #F8FAFC;
-      --ink-2: #CBD5E1;
-      --muted: #94A3B8;
-      --brand: #38BDF8;
-      --brand-hover: #0EA5E9;
-      --brand-soft: rgba(56, 189, 248, 0.14);
-      --up: #34D399;
-      --up-bg: rgba(16, 185, 129, 0.14);
-      --deg: #FBBF24;
-      --deg-bg: rgba(245, 158, 11, 0.15);
-      --down: #F87171;
-      --down-bg: rgba(239, 68, 68, 0.15);
-      --maint: #60A5FA;
-      --maint-bg: rgba(59, 130, 246, 0.15);
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: radial-gradient(1100px 440px at 68% -140px, color-mix(in srgb, var(--brand) 18%, transparent), transparent 68%), var(--bg);
+      color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
     .hidden { display: none !important; }
-    .mono { font-family: var(--mono); }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Top Bar */
+    /* Top Command Bar */
     .demo-bar {
       position: sticky; top: 0; z-index: 30;
-      background: var(--surface); border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
       padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--ink); color: var(--bg); font-weight: 800; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--brand); color: var(--brand-ink);
+      font-weight: 800; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
+    }
+    .brand-mark img { width: 100%; height: 100%; object-fit: contain; background: var(--elevated); padding: 3px; }
     .brand-name { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
     .brand-sub { font-size: 12px; color: var(--muted); }
     .demo-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .seg-group { display: inline-flex; background: var(--subtle); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
-    .seg-btn { border: 0; background: transparent; color: var(--ink-2); font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
-    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+    .seg-group { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+    .seg-btn { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.14s ease; }
+    .seg-btn.active { background: var(--brand); color: var(--brand-ink); }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 14px; font-size: 12px; color: var(--muted); box-shadow: var(--shadow);
+    }
+    .tele-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--up); margin-right: 6px; box-shadow: 0 0 0 3px var(--up-bg); }
 
     /* Layout */
-    .shell { max-width: 1280px; margin: 0 auto; padding: 22px 20px 56px; display: grid; grid-template-columns: 244px minmax(0, 1fr); gap: 22px; align-items: start; }
-    .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; position: sticky; top: 72px; box-shadow: var(--shadow); }
+    .shell { max-width: 1320px; margin: 0 auto; padding: 20px 20px 56px; display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; position: sticky; top: 72px; box-shadow: var(--shadow); }
     .org-box { padding: 4px 4px 12px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .label-xs { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .label-xs { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
     .org-title { font-weight: 700; font-size: 13.5px; margin-top: 3px; }
     .org-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
     .nav { display: flex; flex-direction: column; gap: 3px; }
     .nav-btn {
-      width: 100%; border: 0; background: transparent; color: var(--ink-2); font-family: inherit; font-size: 13px; font-weight: 500;
-      padding: 8px 10px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+      width: 100%; border: 1px solid transparent; background: transparent; color: var(--ink-2); font-family: inherit; font-size: 13px; font-weight: 500;
+      padding: 8px 10px; border-radius: 9px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
     .nav-btn:hover { background: var(--subtle); color: var(--ink); }
-    .nav-btn.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .nav-btn.active { background: color-mix(in srgb, var(--brand) 15%, transparent); border-color: color-mix(in srgb, var(--brand) 34%, transparent); color: var(--brand); font-weight: 600; }
     .side-actions { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
 
     /* Main */
-    .main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+    .main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
     .page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .page-head h1 { margin: 0; font-size: 22px; letter-spacing: -0.025em; }
+    .page-head h1 { margin: 0; font-size: 23px; letter-spacing: -0.025em; }
     .page-sub { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
     .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     /* Buttons & Inputs */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border-radius: 8px; padding: 8px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; border: 1px solid transparent; transition: background 0.14s ease, border-color 0.14s ease;
+      border-radius: 9px; padding: 8px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.14s ease;
     }
-    .btn-primary { background: var(--ink); color: var(--bg); }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--brand); color: var(--brand-ink); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary { background: var(--elevated); color: var(--ink); border-color: var(--border-strong); }
     .btn-secondary:hover { background: var(--subtle); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     .btn-full { width: 100%; }
     .input, .select {
       border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 11px;
-      background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13px;
+      background: var(--bg); color: var(--ink); font-family: inherit; font-size: 13px;
     }
     .input-full { width: 100%; }
+    .input:focus, .select:focus { outline: 2px solid color-mix(in srgb, var(--brand) 30%, transparent); border-color: var(--brand); }
 
-    /* Cards & Grids */
+    /* Cards, Telemetry Viz & Grids */
     .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px; box-shadow: var(--shadow); }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+      box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, var(--brand), transparent 80%); opacity: 0.75; }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .kpi-val { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
 
+    .viz-row { display: grid; grid-template-columns: 270px 1fr; gap: 16px; }
+    .gauge-wrap { display: flex; justify-content: space-around; align-items: center; gap: 10px; padding: 4px 0; }
+    .gauge-item { text-align: center; }
+    .gauge-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
     .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+    .two-col-even { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 18px 20px; box-shadow: var(--shadow); }
     .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .panel-head h2 { margin: 0; font-size: 15px; letter-spacing: -0.01em; }
     .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .sub-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sub-card { background: var(--elevated); border: 1px solid var(--border); border-radius: 9px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-    /* Badges */
+    /* Badges & Pills */
     .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .b-up { background: var(--up-bg); color: var(--up); } .b-up .dot { background: var(--up); }
@@ -140,20 +172,23 @@
     .tag { display: inline-block; padding: 2px 7px; border-radius: 6px; background: var(--subtle); color: var(--ink-2); font-size: 11.5px; font-weight: 600; }
     .pill-bar { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill { background: var(--surface); border: 1px solid var(--border); color: var(--ink-2); padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer; }
-    .pill.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .pill.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 700; }
 
     /* Monitors */
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .mon-row {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
       display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 14px; align-items: center; box-shadow: var(--shadow);
+      transition: border-color 0.14s ease;
     }
+    .mon-row:hover { border-color: color-mix(in srgb, var(--brand) 48%, var(--border)); }
     .mon-title { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-weight: 600; }
     .mon-target { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 3px; word-break: break-all; }
     .mon-sum { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
     .bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 20px; }
-    .bar { border-radius: 2px; opacity: 0.9; }
+    .bar { border-radius: 2px; opacity: 0.9; transition: transform 0.12s ease; }
+    .bar:hover { transform: scaleY(1.18); opacity: 1; }
     .bar-up { background: var(--up); }
     .bar-degraded { background: var(--deg); }
     .bar-down { background: var(--down); }
@@ -162,40 +197,50 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--bg); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--elevated); }
+
+    /* White-Label Studio & ROI */
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch { width: 28px; height: 28px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; transition: transform 0.12s ease; }
+    .swatch.selected { border-color: var(--ink); transform: scale(1.1); }
+    .wl-preview { background: var(--bg); border: 1px solid var(--border-strong); border-top: 3px solid var(--brand); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .slider { width: 100%; accent-color: var(--brand); cursor: pointer; }
+    .roi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .roi-track { height: 11px; background: var(--subtle); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .roi-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
 
     /* Catalog & Plans */
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .cat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .cat-card { background: var(--elevated); border: 1px solid var(--border); border-radius: 11px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .cat-card h3 { margin: 6px 0 4px; font-size: 14px; }
     .cat-card p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
-    .plan-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .plan-card { background: var(--elevated); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
     .plan-card.featured { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
     .plan-list { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 12.5px; display: flex; flex-direction: column; gap: 5px; }
 
     /* Public Status Page */
-    .status-wrap { max-width: 820px; margin: 0 auto; padding: 28px 20px 64px; display: flex; flex-direction: column; gap: 20px; }
+    .status-wrap { max-width: 860px; margin: 0 auto; padding: 30px 20px 64px; display: flex; flex-direction: column; gap: 20px; }
     .status-banner { border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; border: 1px solid var(--border); }
-    .pub-list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .pub-list { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; box-shadow: var(--shadow); }
     .pub-item { padding: 15px 18px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 9px; }
     .pub-item:last-child { border-bottom: 0; }
     .pub-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
     /* Modal & Toast */
     .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; }
-    .backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); }
-    .modal-box { position: relative; z-index: 1; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: var(--shadow-lg); }
+    .backdrop { position: absolute; inset: 0; background: rgba(3, 7, 18, 0.7); backdrop-filter: blur(4px); }
+    .modal-box { position: relative; z-index: 1; width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 22px; box-shadow: var(--shadow-lg); }
     .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .modal-head h2 { margin: 0; font-size: 16px; }
     .close-x { background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
     .form { display: flex; flex-direction: column; gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 60; background: var(--ink); color: var(--bg); padding: 10px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 500; box-shadow: var(--shadow-lg); }
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 60; background: var(--elevated); color: var(--ink); border: 1px solid var(--brand); padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 500; box-shadow: var(--shadow-lg); }
 
-    @media (max-width: 1040px) {
+    @media (max-width: 1120px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .two-col, .grid-3 { grid-template-columns: 1fr; }
+      .viz-row, .two-col, .two-col-even, .grid-3 { grid-template-columns: 1fr; }
       .mon-row { grid-template-columns: 1fr; }
     }
     @media (max-width: 820px) {
@@ -204,10 +249,10 @@
       .nav { flex-direction: row; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
       .nav-btn { width: auto; }
       .org-box, .side-actions { display: none; }
-      .cat-grid { grid-template-columns: 1fr; }
+      .cat-grid, .roi-grid { grid-template-columns: 1fr; }
     }
     @media print {
-      .demo-bar, .sidebar, .head-actions, .modal, .toast { display: none !important; }
+      .demo-bar, .sidebar, .head-actions, .telemetry-strip, .modal, .toast { display: none !important; }
       .shell { display: block; padding: 0; }
       body { background: #FFFFFF; color: #0F172A; }
     }
@@ -216,10 +261,10 @@
 <body>
   <header class="demo-bar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">MW</div>
+      <div id="hdr-mark" class="brand-mark" aria-hidden="true">NT</div>
       <div>
-        <div class="brand-name">MiauWatch · Demo Comercial</div>
-        <div class="brand-sub">NorteTech Comercio Digital S.L. · Plan PRO · SLA 99.9% (datos de demostración)</div>
+        <div id="hdr-title" class="brand-name">NorteTech Cloud Monitor</div>
+        <div id="hdr-sub" class="brand-sub">Demo interactiva MiauWatch · Plan PRO · SLA 99.9% · Marca Blanca activa</div>
       </div>
     </div>
     <div class="demo-controls">
@@ -227,7 +272,7 @@
         <button id="mode-dash" class="seg-btn active" type="button">Panel Comercial</button>
         <button id="mode-pub" class="seg-btn" type="button">Página Pública (/status)</button>
       </div>
-      <button id="theme-toggle" class="btn btn-secondary btn-sm" type="button">Tema oscuro</button>
+      <button id="theme-toggle" class="btn btn-secondary btn-sm" type="button">Modo claro</button>
     </div>
   </header>
 
@@ -238,8 +283,8 @@
     <aside class="sidebar">
       <div class="org-box">
         <div class="label-xs">Organización cliente</div>
-        <div class="org-title">NorteTech Comercio Digital S.L.</div>
-        <div class="org-meta"><span>Plan PRO</span><span>SLA 99.9%</span></div>
+        <div id="side-org" class="org-title">NorteTech Comercio Digital S.L.</div>
+        <div class="org-meta"><span>Plan PRO</span><span class="mono">SLA 99.9%</span></div>
       </div>
       <nav class="nav" aria-label="Secciones">
         <button class="nav-btn active" data-view="overview" type="button"><span>Resumen ejecutivo</span></button>
@@ -247,22 +292,33 @@
         <button class="nav-btn" data-view="incidents" type="button"><span>Incidentes</span><span id="c-inc" class="badge b-down">1</span></button>
         <button class="nav-btn" data-view="reports" type="button"><span>Informes SLA y Auditoría</span></button>
         <button class="nav-btn" data-view="alerts" type="button"><span>Alertas y mantenimiento</span></button>
+        <button class="nav-btn" data-view="whitelabel" type="button"><span>Marca Blanca (Agencia)</span></button>
+        <button class="nav-btn" data-view="roi" type="button"><span>Calculadora ROI</span></button>
         <button class="nav-btn" data-view="catalog" type="button"><span>Catálogo y planes</span></button>
       </nav>
       <div class="side-actions">
-        <button id="side-audit" class="btn btn-secondary btn-full" type="button">Auditoría exprés de dominio</button>
+        <button id="side-audit" class="btn btn-secondary btn-full" type="button">Auditoría exprés (8 controles)</button>
         <button id="side-new" class="btn btn-primary btn-full" type="button">+ Nuevo servicio</button>
       </div>
     </aside>
 
     <main class="main">
+      <div class="telemetry-strip">
+        <div class="tele-left">
+          <span><span class="pulse-dot"></span><strong>Telemetría activa</strong> · 15 protocolos</span>
+          <span>Escudo SSRF: <strong style="color:var(--up)">Verificado</strong></span>
+          <span id="strip-domain" class="mono">status.nortetech.es</span>
+        </div>
+        <span id="live-clock" class="mono">UTC</span>
+      </div>
+
       <div class="page-head">
         <div>
           <h1 id="p-title">Resumen ejecutivo</h1>
-          <p id="p-sub" class="page-sub">Visión consolidada de disponibilidad SLA, seguridad web/correo e incidentes.</p>
+          <p id="p-sub" class="page-sub">Telemetría consolidada de disponibilidad SLA, seguridad digital e incidentes.</p>
         </div>
         <div class="head-actions">
-          <button id="top-audit" class="btn btn-secondary" type="button">Auditoría exprés de dominio</button>
+          <button id="top-audit" class="btn btn-secondary" type="button">Auditoría exprés (8 controles)</button>
           <button id="top-new" class="btn btn-primary" type="button">+ Nuevo servicio</button>
         </div>
       </div>
@@ -270,22 +326,38 @@
       <!-- RESUMEN -->
       <section id="v-overview" class="stack">
         <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="viz-row">
+          <div class="panel">
+            <div class="panel-head"><h2>Índices en tiempo real</h2></div>
+            <div id="ov-gauges" class="gauge-wrap"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Perfil de latencia por servicio (ms)</h2>
+              <button id="btn-check-all" class="btn btn-secondary btn-sm" type="button">Comprobar todos ahora</button>
+            </div>
+            <div id="lat-chart"></div>
+          </div>
+        </div>
+
         <div class="two-col">
           <div class="panel">
             <div class="panel-head">
               <h2>Salud por área de negocio</h2>
-              <button id="btn-check-all" class="btn btn-secondary btn-sm" type="button">Comprobar todos ahora</button>
+              <span style="font-size:12px;color:var(--muted)">Estado consolidado</span>
             </div>
             <div id="cat-health" class="cat-grid"></div>
           </div>
           <div class="panel">
             <div class="panel-head">
-              <h2>Certificados SSL vigilados</h2>
-              <span style="font-size:12px;color:var(--muted)">Control proactivo</span>
+              <h2>Vigilancia SSL y Dominio (RDAP)</h2>
+              <span style="font-size:12px;color:var(--muted)">Caducidad proactiva</span>
             </div>
             <div id="ssl-watch" class="stack"></div>
           </div>
         </div>
+
         <div class="panel">
           <div class="panel-head">
             <h2>Incidentes recientes</h2>
@@ -315,17 +387,15 @@
       <!-- INCIDENTES -->
       <section id="v-incidents" class="stack hidden">
         <div id="inc-pills" class="pill-bar"></div>
-        <div class="panel">
-          <div id="inc-table" class="table-wrap"></div>
-        </div>
+        <div class="panel"><div id="inc-table" class="table-wrap"></div></div>
       </section>
 
-      <!-- INFORMES SLA -->
+      <!-- INFORMES SLA Y AUDITORÍA -->
       <section id="v-reports" class="stack hidden">
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h2>Informe ejecutivo de disponibilidad SLA y Auditoría Inicial</h2>
+              <h2>Informes SLA y Auditoría Inicial (con tu Marca Blanca)</h2>
               <div style="font-size:12px;color:var(--muted);margin-top:2px">Contabiliza por separado las ventanas de mantenimiento e intervalos sin datos.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -370,6 +440,88 @@
         </div>
       </section>
 
+      <!-- MARCA BLANCA (AGENCIA) -->
+      <section id="v-whitelabel" class="stack hidden">
+        <div class="two-col-even">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Estudio de Marca Blanca en vivo</h2>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">Cambia el color, marca o dominio y observa cómo se transforma todo el panel, `/status` y los informes PDF.</div>
+              </div>
+            </div>
+            <div class="stack">
+              <div>
+                <div class="label-xs" style="margin-bottom:6px">Presets rápidos para demostrar a clientes</div>
+                <div class="pill-bar" id="wl-presets">
+                  <button type="button" class="pill active" data-preset="nortetech">NorteTech Cloud</button>
+                  <button type="button" class="pill" data-preset="salud">Clínica VitalSalud</button>
+                  <button type="button" class="pill" data-preset="agencia">Agencia Impulso IT</button>
+                </div>
+              </div>
+              <label class="field">Nombre de marca / agencia<input id="wl-name" class="input input-full" value="NorteTech Cloud Monitor" /></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <label class="field">Color corporativo (Hex)<input id="wl-color" class="input input-full mono" value="#0EA5E9" /></label>
+                <label class="field">Dominio de estado<input id="wl-domain" class="input input-full mono" value="status.nortetech.es" /></label>
+              </div>
+              <div class="swatch-row" id="wl-swatches">
+                <button type="button" class="swatch selected" data-col="#0EA5E9" style="background:#0EA5E9" title="Cyan Tech"></button>
+                <button type="button" class="swatch" data-col="#10B981" style="background:#10B981" title="Emerald Ops"></button>
+                <button type="button" class="swatch" data-col="#2563EB" style="background:#2563EB" title="Cobalt Enterprise"></button>
+                <button type="button" class="swatch" data-col="#F97316" style="background:#F97316" title="Solar Orange"></button>
+                <button type="button" class="swatch" data-col="#EAB308" style="background:#EAB308" title="Amber Gold"></button>
+                <button type="button" class="swatch" data-col="#E11D48" style="background:#E11D48" title="Crimson Alert"></button>
+              </div>
+              <label class="field">Pie de página para PDFs y página pública<input id="wl-footer" class="input input-full" value="Supervisión 24/7 y cumplimiento SLA gestionado por NorteTech · Powered by MiauWatch" /></label>
+              <button id="wl-apply-pub" class="btn btn-primary" type="button">Ver Página Pública con esta Marca Blanca →</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Vista previa instantánea de cliente</h2>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">Cabecera compartible en `/status` e informes PDF.</div>
+              </div>
+            </div>
+            <div id="wl-preview" class="wl-preview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA ROI -->
+      <section id="v-roi" class="stack hidden">
+        <div class="two-col-even">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Calculadora de Coste de Caída y ROI</h2>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">Ajusta los deslizadores con el cliente para demostrar el retorno económico.</div>
+              </div>
+            </div>
+            <div class="stack">
+              <label class="field">Facturación mensual online/digital: <strong id="r-rev-v" class="mono" style="color:var(--brand)">45.000 €</strong><input id="r-rev" class="slider" type="range" min="5000" max="300000" step="5000" value="45000" /></label>
+              <label class="field">Empleados dependientes de correo/ERP/VPN: <strong id="r-emp-v" class="mono" style="color:var(--brand)">12</strong><input id="r-emp" class="slider" type="range" min="1" max="150" step="1" value="12" /></label>
+              <label class="field">Horas de caída o incidentes críticos evitados/año: <strong id="r-hrs-v" class="mono" style="color:var(--brand)">10 h</strong><input id="r-hrs" class="slider" type="range" min="2" max="48" step="1" value="10" /></label>
+              <label class="field">Plan comercial MiauWatch
+                <select id="r-plan" class="select input-full">
+                  <option value="49">Plan Starter · 49 €/mes (588 €/año)</option>
+                  <option value="129" selected>Plan Pro · 129 €/mes (1.548 €/año)</option>
+                  <option value="299">Plan Agency · 299 €/mes (3.588 €/año)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Retorno económico estimado</h2>
+              <button id="r-copy" class="btn btn-secondary btn-sm" type="button">Copiar argumento ROI</button>
+            </div>
+            <div id="r-out" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- CATÁLOGO Y PLANES -->
       <section id="v-catalog" class="stack hidden">
         <div class="panel">
@@ -391,7 +543,7 @@
           </div>
           <div class="grid-3">
             <div class="plan-card">
-              <div class="label-xs">Pyme</div>
+              <div class="label-xs">Pyme · 49 €/mes</div>
               <h3 style="margin:0;font-size:18px">Plan Starter</h3>
               <div style="font-size:12.5px;color:var(--muted)">Ideal para web corporativa, SSL y correo.</div>
               <ul class="plan-list">
@@ -403,7 +555,7 @@
               </ul>
             </div>
             <div class="plan-card featured">
-              <div class="label-xs" style="color:var(--brand)">Recomendado · Ecommerce / Empresa</div>
+              <div class="label-xs" style="color:var(--brand)">Recomendado · 129 €/mes</div>
               <h3 style="margin:0;font-size:18px">Plan Pro</h3>
               <div style="font-size:12.5px;color:var(--muted)">Cobertura completa de los 15 servicios críticos.</div>
               <ul class="plan-list">
@@ -415,14 +567,14 @@
               </ul>
             </div>
             <div class="plan-card">
-              <div class="label-xs">Agencias IT / MSP</div>
+              <div class="label-xs">Agencias IT / MSP · 299 €/mes</div>
               <h3 style="margin:0;font-size:18px">Plan Agency</h3>
-              <div style="font-size:12.5px;color:var(--muted)">Gestión multiempresa con aislamiento estricto.</div>
+              <div style="font-size:12.5px;color:var(--muted)">Gestión multiempresa con Marca Blanca total.</div>
               <ul class="plan-list">
                 <li>Organizaciones y clientes ilimitados</li>
-                <li>Roles admin / viewer por cliente</li>
-                <li>Una página de estado pública por cliente</li>
-                <li>Informes ejecutivos SLA automatizados</li>
+                <li>Logo, color y dominio propio por cliente</li>
+                <li>Roles admin / viewer aislados por tenant</li>
+                <li>Informes ejecutivos SLA y Auditoría PDF</li>
                 <li>API REST completa e integración CI/CD</li>
               </ul>
             </div>
@@ -432,14 +584,20 @@
     </main>
   </div>
 
-  <!-- MODO 2: PÁGINA DE ESTADO PÚBLICA -->
+  <!-- MODO 2: PÁGINA DE ESTADO PÚBLICA MARCA BLANCA -->
   <main id="wrap-pub" class="status-wrap hidden">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
-      <div>
-        <div class="label-xs" style="color:var(--brand)">Página de estado pública · Marca blanca</div>
-        <h1 style="margin:4px 0 0;font-size:25px;letter-spacing:-0.02em">NorteTech Comercio Digital S.L.</h1>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div id="pub-mark" class="brand-mark" style="width:46px;height:46px;font-size:15px">NT</div>
+        <div>
+          <div id="pub-domain" class="label-xs" style="color:var(--brand)">status.nortetech.es</div>
+          <h1 id="pub-title" style="margin:3px 0 0;font-size:25px;letter-spacing:-0.02em">NorteTech Cloud Monitor</h1>
+        </div>
       </div>
-      <div style="font-size:13px;color:var(--muted)">Disponibilidad 30d: <strong id="pub-up" style="color:var(--ink)">99.45%</strong> (SLA 99.9%)</div>
+      <div class="panel" style="padding:10px 14px;text-align:right">
+        <div style="font-size:11.5px;color:var(--muted)">Disponibilidad 30d · SLA 99.9%</div>
+        <div id="pub-up" class="mono" style="font-size:19px;font-weight:700">99.56%</div>
+      </div>
     </div>
     <div id="pub-banner" class="status-banner"></div>
     <div>
@@ -454,6 +612,10 @@
       <div class="label-xs" style="margin-bottom:8px">Incidentes recientes (últimos 14 días)</div>
       <div id="pub-inc" class="stack"></div>
     </div>
+    <footer style="padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)">
+      <span id="pub-footer">Supervisión 24/7 y cumplimiento SLA gestionado por NorteTech · Powered by MiauWatch</span>
+      <button id="pub-back" type="button" class="btn btn-secondary btn-sm">← Volver al Panel Comercial</button>
+    </footer>
   </main>
 
   <!-- MODAL GENÉRICO -->
@@ -477,42 +639,44 @@
         { type: "latency_sla", label: "Rendimiento y Latencia SLA", cat: "apis", desc: "Evalúa el tiempo de respuesta frente a objetivos óptimos y máximos de experiencia.", interval: 60 },
         { type: "ssl", label: "Certificado SSL / TLS", cat: "seguridad", desc: "Inspecciona cadena X.509, emisor, TLS y avisa con 30 y 7 días de antelación.", interval: 3600 },
         { type: "security_headers", label: "Cabeceras Seguridad HTTP", cat: "seguridad", desc: "Audita HSTS, CSP, XFO, XCTO, Referrer y Permissions-Policy (nota A+ a F).", interval: 3600 },
+        { type: "exposed_files", label: "Archivos Sensibles Expuestos", cat: "seguridad", desc: "Comprobación pasiva frente a fugas de /.env, /.git/HEAD, /phpinfo.php o /backup.sql.", interval: 21600 },
         { type: "dns", label: "Resolución DNS y Registros", cat: "infraestructura", desc: "Supervisa registros A, AAAA, CNAME, MX, TXT, NS o SOA ante cambios inesperados.", interval: 300 },
+        { type: "domain_rdap", label: "Caducidad Real de Dominio (RDAP)", cat: "infraestructura", desc: "Consulta el registro RDAP oficial para alertar antes de que caduque el dominio o pierda bloqueo.", interval: 43200 },
         { type: "email_security", label: "Correo Corporativo (MX/SPF/DMARC)", cat: "correo", desc: "Audita entregabilidad y protección anti-phishing del dominio corporativo.", interval: 3600 },
+        { type: "email_rbl", label: "Listas Negras de Correo (DNSBL / RBL)", cat: "correo", desc: "Comprueba si las IPs de correo aparecen en Spamhaus, Barracuda, SpamCop o SORBS.", interval: 3600 },
         { type: "smtp", label: "Servidor SMTP y STARTTLS", cat: "correo", desc: "Comprueba banner 220 y negociación de cifrado STARTTLS del servidor de correo.", interval: 300 },
         { type: "tcp", label: "Puerto TCP y Servicios de Red", cat: "infraestructura", desc: "Supervisa conectividad y latencia de VPN, bases de datos, SSH o pasarelas.", interval: 60 },
         { type: "domain_whois", label: "Autoridad de Dominio (NS/SOA)", cat: "infraestructura", desc: "Vigila redundancia de servidores NS y coherencia de la zona SOA.", interval: 3600 },
-        { type: "domain_rdap", label: "Caducidad Real de Dominio (RDAP)", cat: "infraestructura", desc: "Consulta el registro RDAP oficial para alertar antes de que caduque el dominio o pierda bloqueo.", interval: 43200 },
-        { type: "email_rbl", label: "Listas Negras de Correo (DNSBL / RBL)", cat: "correo", desc: "Comprueba si las IPs de correo aparecen en Spamhaus, Barracuda, SpamCop o SORBS.", interval: 3600 },
-        { type: "exposed_files", label: "Archivos Sensibles Expuestos", cat: "seguridad", desc: "Comprobación pasiva frente a fugas de /.env, /.git/HEAD, /phpinfo.php o /backup.sql.", interval: 21600 },
         { type: "heartbeat", label: "Heartbeat / Backups y Cron", cat: "procesos", desc: "Monitor push (dead-man's switch) para copias nocturnas y procesos programados.", interval: 86400 },
       ];
 
+      const PRESETS = {
+        nortetech: { name: "NorteTech Cloud Monitor", color: "#0EA5E9", domain: "status.nortetech.es", footer: "Supervisión 24/7 y cumplimiento SLA gestionado por NorteTech · Powered by MiauWatch" },
+        salud: { name: "Clínica VitalSalud · Portal IT", color: "#10B981", domain: "estado.clinicavitalsalud.es", footer: "Continuidad asistencial 24/7 · Sistemas Clínicos VitalSalud" },
+        agencia: { name: "Agencia Impulso Digital · NOC", color: "#F97316", domain: "monitor.impulsodigital.es", footer: "Centro de Operaciones Gestionadas · Agencia Impulso Digital" },
+      };
+
       const mkBars = (fn) => Array.from({ length: 24 }, (_, i) => fn(i));
       const state = {
-        view: "overview",
-        cat: "",
-        status: "",
-        search: "",
-        incFilter: "",
-        days: 7,
+        view: "overview", cat: "", status: "", search: "", incFilter: "", days: 7,
+        brand: { ...PRESETS.nortetech },
         monitors: [
           { id: "m1", name: "Web Corporativa Principal", type: "http", cat: "web", target: "https://www.nortetech.es", status: "up", latency: 142, interval: 60, paused: false, summary: "HTTP 200 OK (142 ms) · 0 redirecciones", bars: mkBars(i => i === 9 ? "down" : "up"), uptime: 99.62, recs: [] },
           { id: "m2", name: "Tienda Online · Catálogo y Anti-Defacement", type: "http_keyword", cat: "web", target: "https://tienda.nortetech.es", status: "up", latency: 238, interval: 120, paused: false, summary: "Contenido validado (present: 'Añadir al carrito') en 238 ms", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m3", name: "API ERP y Facturación (/health)", type: "http_json", cat: "apis", target: "https://api.nortetech.es/v2/health", status: "up", latency: 96, interval: 60, paused: false, summary: "API JSON OK (database.status=ok) en 96 ms", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
-          { id: "m4", name: "Pasarela de Checkout · SLA Rendimiento", type: "latency_sla", cat: "apis", target: "https://tienda.nortetech.es/checkout", status: "degraded", latency: 780, interval: 60, paused: false, summary: "Latencia elevada 780 ms (objetivo ≤ 500 ms)", bars: mkBars(i => i >= 21 ? "degraded" : "up"), uptime: 100.0, recs: ["Revisar caché de sesión y consultas SQL en el paso de cálculo de envío."] },
+          { id: "m4", name: "Pasarela de Checkout · SLA Rendimiento", type: "latency_sla", cat: "apis", target: "https://tienda.nortetech.es/checkout", status: "degraded", latency: 780, interval: 60, paused: false, summary: "Latencia elevada 780 ms (objetivo ≤ 500 ms)", bars: mkBars(i => i >= 21 ? "degraded" : "up"), uptime: 100.0, recs: ["Revisar caché de sesión y consultas SQL en el cálculo de envío."] },
           { id: "m5", name: "Certificado SSL · tienda.nortetech.es", type: "ssl", cat: "seguridad", target: "tienda.nortetech.es:443", status: "degraded", latency: 64, interval: 3600, paused: false, sslDays: 14, summary: "Renovar SSL pronto: 14 días restantes (TLSv1.3 · Let's Encrypt)", bars: mkBars(i => i >= 18 ? "degraded" : "up"), uptime: 100.0, recs: ["Verificar renovación automática ACME/Certbot antes del umbral crítico de 7 días."] },
           { id: "m6", name: "Certificado SSL · api.nortetech.es", type: "ssl", cat: "seguridad", target: "api.nortetech.es:443", status: "up", latency: 52, interval: 3600, paused: false, sslDays: 74, summary: "SSL válido (74 días, TLSv1.3, DigiCert)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
-          { id: "m7", name: "Auditoría Cabeceras Seguridad · Portal Clientes", type: "security_headers", cat: "seguridad", target: "https://clientes.nortetech.es", status: "up", latency: 185, interval: 3600, paused: false, secScore: 90, secGrade: "A", summary: "Seguridad HTTP Grado A (90/100) · 1 cabecera pendiente", bars: mkBars(() => "up"), uptime: 100.0, recs: ["Añadir cabecera Permissions-Policy para restringir APIs del navegador."] },
-          { id: "m14", name: "Auditoría de Archivos Sensibles Expuestos", type: "exposed_files", cat: "seguridad", target: "https://www.nortetech.es", status: "up", latency: 162, interval: 21600, paused: false, secScore: 100, secGrade: "A+", summary: "Sin archivos sensibles expuestos (5 rutas auditadas: /.env, /.git/HEAD, /phpinfo.php, /wp-config.php.bak, /backup.sql)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
+          { id: "m7", name: "Cabeceras Seguridad · Portal Clientes", type: "security_headers", cat: "seguridad", target: "https://clientes.nortetech.es", status: "up", latency: 185, interval: 3600, paused: false, secScore: 90, secGrade: "A", summary: "Seguridad HTTP Grado A (90/100) · 1 cabecera pendiente", bars: mkBars(() => "up"), uptime: 100.0, recs: ["Añadir cabecera Permissions-Policy para restringir APIs del navegador."] },
+          { id: "m14", name: "Archivos Sensibles Expuestos", type: "exposed_files", cat: "seguridad", target: "https://www.nortetech.es", status: "up", latency: 162, interval: 21600, paused: false, secScore: 100, secGrade: "A+", summary: "Sin archivos sensibles expuestos (5 rutas auditadas · Grado A+)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m8", name: "Resolución DNS Principal (Registro A)", type: "dns", cat: "infraestructura", target: "nortetech.es", status: "up", latency: 18, interval: 300, paused: false, summary: "DNS A OK (2 registros: 198.51.100.10, 198.51.100.11)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
-          { id: "m15", name: "Caducidad de Dominio RDAP · nortetech.es", type: "domain_rdap", cat: "infraestructura", target: "nortetech.es", status: "degraded", latency: 124, interval: 43200, paused: false, rdapDays: 42, summary: "Renovar dominio pronto: 42 días restantes (Nominalia · bloqueo de transferencia activo)", bars: mkBars(i => i >= 20 ? "degraded" : "up"), uptime: 100.0, recs: ["Planificar la renovación del dominio nortetech.es (42 días restantes) y verificar auto-renovación."] },
-          { id: "m9", name: "Salud de Correo Corporativo (MX / SPF / DMARC)", type: "email_security", cat: "correo", target: "nortetech.es", status: "up", latency: 41, interval: 3600, paused: false, secScore: 95, secGrade: "A+", summary: "Correo protegido: Grado A+ (95/100) · SPF -all · DMARC p=reject · DKIM OK", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
+          { id: "m15", name: "Caducidad Dominio RDAP · nortetech.es", type: "domain_rdap", cat: "infraestructura", target: "nortetech.es", status: "degraded", latency: 124, interval: 43200, paused: false, rdapDays: 42, summary: "Renovar dominio pronto: 42 días restantes (Nominalia · Transfer Lock activo)", bars: mkBars(i => i >= 20 ? "degraded" : "up"), uptime: 100.0, recs: ["Planificar la renovación del dominio nortetech.es (42 días) y confirmar auto-renovación."] },
+          { id: "m9", name: "Salud Correo Corporativo (MX / SPF / DMARC)", type: "email_security", cat: "correo", target: "nortetech.es", status: "up", latency: 41, interval: 3600, paused: false, secScore: 95, secGrade: "A+", summary: "Correo protegido: Grado A+ (95/100) · SPF -all · DMARC p=reject", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m16", name: "Listas Negras de Correo (DNSBL / RBL)", type: "email_rbl", cat: "correo", target: "nortetech.es", status: "up", latency: 78, interval: 3600, paused: false, secScore: 100, secGrade: "A+", summary: "Correo limpio: 0 listados en 4 listas RBL (Spamhaus, Barracuda, SpamCop, SORBS)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
-          { id: "m10", name: "Servidor de Correo Saliente SMTP (587 STARTTLS)", type: "smtp", cat: "correo", target: "mail.nortetech.es:587", status: "up", latency: 115, interval: 300, paused: false, summary: "SMTP mail.nortetech.es:587 OK (banner 220 + STARTTLS, 115 ms)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
+          { id: "m10", name: "Servidor Correo SMTP (587 STARTTLS)", type: "smtp", cat: "correo", target: "mail.nortetech.es:587", status: "up", latency: 115, interval: 300, paused: false, summary: "SMTP mail.nortetech.es:587 OK (banner 220 + STARTTLS, 115 ms)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m11", name: "Pasarela VPN Corporativa (TCP 443)", type: "tcp", cat: "infraestructura", target: "vpn.nortetech.es:443", status: "up", latency: 29, interval: 60, paused: false, summary: "TCP vpn.nortetech.es:443 abierto (29 ms)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
           { id: "m12", name: "Autoridad de Dominio (NS y SOA)", type: "domain_whois", cat: "infraestructura", target: "nortetech.es", status: "up", latency: 34, interval: 3600, paused: false, summary: "Dominio saludable (4 servidores NS · serial SOA 2026122001)", bars: mkBars(() => "up"), uptime: 100.0, recs: [] },
-          { id: "m13", name: "Backup Nocturno ERP · Heartbeat Cron", type: "heartbeat", cat: "procesos", target: "backup-nocturno-erp", status: "down", latency: null, interval: 86400, paused: false, summary: "Latido vencido hace 53 min (backup nocturno ERP sin confirmación)", bars: mkBars(i => i === 23 ? "down" : "up"), uptime: 95.83, recs: ["Revisar servicio cron del servidor ERP y espacio libre en el almacenamiento de copias."] },
+          { id: "m13", name: "Backup Nocturno ERP · Heartbeat Cron", type: "heartbeat", cat: "procesos", target: "backup-nocturno-erp", status: "down", latency: null, interval: 86400, paused: false, summary: "Latido vencido hace 53 min (backup nocturno ERP sin confirmación)", bars: mkBars(i => i === 23 ? "down" : "up"), uptime: 95.83, recs: ["Revisar servicio cron del servidor ERP y espacio libre en copias."] },
         ],
         incidents: [
           { id: "i1", monitorId: "m13", service: "Backup Nocturno ERP · Heartbeat Cron", status: "open", title: "Caída detectada en Backup Nocturno ERP · Heartbeat Cron", cause: "No se recibió confirmación del volcado nocturno ERP dentro de la ventana esperada.", started: "2026-12-22 13:02 UTC", notes: "" },
@@ -536,25 +700,121 @@
       const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       const ST = { up: ["Operativo", "b-up"], degraded: ["Degradado", "b-degraded"], down: ["Caído", "b-down"], maintenance: ["Mantenimiento", "b-maintenance"] };
       const IST = { open: ["Abierto", "b-down"], acknowledged: ["En curso", "b-degraded"], resolved: ["Resuelto", "b-up"] };
-
       const badge = (st) => { const [l, c] = ST[st] || ST.up; return `<span class="badge ${c}"><span class="dot"></span>${l}</span>`; };
       const incBadge = (st) => { const [l, c] = IST[st] || IST.open; return `<span class="badge ${c}"><span class="dot"></span>${l}</span>`; };
       const globalUptime = () => state.monitors.length ? state.monitors.reduce((a, m) => a + m.uptime, 0) / state.monitors.length : 100;
 
       function toast(msg) {
         const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
-        clearTimeout(t._t); t._t = setTimeout(() => t.classList.add("hidden"), 3200);
+        clearTimeout(t._t); t._t = setTimeout(() => t.classList.add("hidden"), 3400);
       }
       function openModal(title, html) { $("m-title").textContent = title; $("m-body").innerHTML = html; $("modal").classList.remove("hidden"); }
       function closeModal() { $("modal").classList.add("hidden"); }
       $("m-x").onclick = closeModal; $("m-bg").onclick = closeModal;
 
+      function applyBrand() {
+        const b = state.brand;
+        const color = /^#[0-9A-Fa-f]{6}$/.test(b.color) ? b.color : "#0EA5E9";
+        document.documentElement.style.setProperty("--brand", color);
+        const initials = b.name.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "MW";
+        $("hdr-mark").textContent = initials;
+        $("hdr-title").textContent = b.name;
+        $("strip-domain").textContent = b.domain || "status.cliente.es";
+        $("pub-mark").textContent = initials;
+        $("pub-title").textContent = b.name;
+        $("pub-domain").textContent = b.domain || "Página de estado en tiempo real";
+        $("pub-footer").textContent = b.footer;
+        $("wl-swatches").querySelectorAll(".swatch").forEach(s => s.classList.toggle("selected", s.dataset.col.toLowerCase() === color.toLowerCase()));
+        renderWLPreview();
+      }
+
+      function renderWLPreview() {
+        const b = state.brand;
+        const initials = b.name.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "MW";
+        $("wl-preview").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:40px;height:40px;border-radius:10px;background:${esc(b.color)};color:#090D16;font-weight:800;display:grid;place-items:center">${esc(initials)}</div>
+              <div>
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:${esc(b.color)}">${esc(b.domain)}</div>
+                <div style="font-weight:700;font-size:16px">${esc(b.name)}</div>
+              </div>
+            </div>
+            <span class="badge b-up"><span class="dot"></span>Operativo</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12.5px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>Web Corporativa Principal</strong><span class="mono" style="color:var(--up)">99.98%</span></div>
+            <div class="bars">${Array.from({ length: 24 }, () => '<span class="bar bar-up"></span>').join("")}</div>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <span>${esc(b.footer)}</span>
+            <span style="color:${esc(b.color)};font-weight:700">Aplicado en PDF &amp; /status</span>
+          </div>`;
+      }
+
+      function gaugeSvg(val, label, color, txt) {
+        const pct = Math.max(0, Math.min(100, val)), r = 38, c = 2 * Math.PI * r, d = ((pct / 100) * c).toFixed(1);
+        return `<div class="gauge-item">
+          <svg width="98" height="98" viewBox="0 0 98 98">
+            <circle cx="49" cy="49" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="8"/>
+            <circle cx="49" cy="49" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${d} ${c.toFixed(1)}" transform="rotate(-90 49 49)"/>
+            <text x="49" y="53" text-anchor="middle" fill="currentColor" font-family="ui-monospace, monospace" font-size="15" font-weight="700">${esc(txt)}</text>
+          </svg>
+          <div class="gauge-lbl">${esc(label)}</div>
+        </div>`;
+      }
+
+      function renderLatencyChart() {
+        const pts = state.monitors.filter(m => m.latency != null).slice(0, 12);
+        const maxV = Math.max(250, ...pts.map(p => p.latency));
+        const W = 540, H = 132, px = 22, py = 18;
+        const step = pts.length > 1 ? (W - px * 2) / (pts.length - 1) : 0;
+        const cs = pts.map((p, i) => ({ x: px + i * step, y: H - py - (p.latency / maxV) * (H - py * 2), p }));
+        const line = cs.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+        const area = `${line} L${cs[cs.length - 1].x.toFixed(1)},${H - py} L${cs[0].x.toFixed(1)},${H - py} Z`;
+        const col = state.brand.color;
+        $("lat-chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="136">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${esc(col)}" stop-opacity="0.32"/><stop offset="100%" stop-color="${esc(col)}" stop-opacity="0.02"/></linearGradient></defs>
+          <line x1="${px}" y1="${py}" x2="${W - px}" y2="${py}" stroke="rgba(148,163,184,0.15)" stroke-dasharray="3 4"/>
+          <line x1="${px}" y1="${H - py}" x2="${W - px}" y2="${H - py}" stroke="rgba(148,163,184,0.22)"/>
+          <path d="${area}" fill="url(#lg)"/>
+          <path d="${line}" fill="none" stroke="${esc(col)}" stroke-width="2.2" stroke-linejoin="round"/>
+          ${cs.map(c => `<g><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="${c.p.status === "degraded" ? "#F59E0B" : esc(col)}" stroke="#090D16" stroke-width="1.5"><title>${esc(c.p.name)}: ${c.p.latency} ms</title></circle><text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="9.5">${c.p.latency}</text></g>`).join("")}
+        </svg>`;
+      }
+
+      function renderROI() {
+        const rev = +$("r-rev").value, emp = +$("r-emp").value, hrs = +$("r-hrs").value, plan = +$("r-plan").value;
+        $("r-rev-v").textContent = `${rev.toLocaleString("es-ES")} €`;
+        $("r-emp-v").textContent = String(emp);
+        $("r-hrs-v").textContent = `${hrs} h`;
+        const costH = Math.round(rev / 360 + emp * 28);
+        const avoided = Math.round(costH * hrs);
+        const annual = plan * 12;
+        const mult = (avoided / annual).toFixed(1);
+        const mins = Math.max(5, Math.round((annual / Math.max(1, costH)) * 60));
+        const pct = Math.min(100, Math.round((annual / Math.max(annual, avoided)) * 100));
+        state.roiText = `Estimación ROI MiauWatch: 1 hora de caída cuesta ~${costH.toLocaleString("es-ES")} €/h. Evitando ${hrs}h/año se protegen ${avoided.toLocaleString("es-ES")} €/año frente a ${annual.toLocaleString("es-ES")} €/año de inversión (ROI ${mult}x · amortizado evitando ${mins} min de caída al año).`;
+        $("r-out").innerHTML = `
+          <div class="roi-grid">
+            <div class="sub-card" style="display:block"><div class="kpi-label">Coste de 1 hora de caída</div><div class="kpi-val">${costH.toLocaleString("es-ES")} €</div><div class="kpi-sub">Ventas + productividad</div></div>
+            <div class="sub-card" style="display:block"><div class="kpi-label">Pérdida anual evitada</div><div class="kpi-val" style="color:var(--up)">${avoided.toLocaleString("es-ES")} €</div><div class="kpi-sub">${hrs} horas críticas evitadas</div></div>
+            <div class="sub-card" style="display:block"><div class="kpi-label">Retorno de inversión (ROI)</div><div class="kpi-val" style="color:var(--brand)">${mult}×</div><div class="kpi-sub">Cuota anual: ${annual.toLocaleString("es-ES")} €</div></div>
+            <div class="sub-card" style="display:block"><div class="kpi-label">Punto de amortización</div><div class="kpi-val">${mins} min</div><div class="kpi-sub">De caída evitados al año</div></div>
+          </div>
+          <div class="sub-card" style="display:block">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span>Inversión anual MiauWatch (${annual.toLocaleString("es-ES")} €)</span><span class="mono">${pct}%</span></div>
+            <div class="roi-track"><div class="roi-fill" style="width:${pct}%;background:var(--brand)"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:10px"><span>Impacto económico protegido (${avoided.toLocaleString("es-ES")} €)</span><span class="mono" style="color:var(--up)">100%</span></div>
+            <div class="roi-track"><div class="roi-fill" style="width:100%;background:var(--up)"></div></div>
+          </div>`;
+      }
+
       function renderAll() {
         $("c-mon").textContent = state.monitors.length;
-        const openN = state.incidents.filter((i) => i.status !== "resolved").length;
-        $("c-inc").textContent = openN;
-        $("c-inc").classList.toggle("hidden", openN === 0);
-        renderOverview(); renderMonitors(); renderIncidents(); renderReport(); renderAlerts(); renderCatalog(); renderPublic();
+        const openN = state.incidents.filter(i => i.status !== "resolved").length;
+        $("c-inc").textContent = openN; $("c-inc").classList.toggle("hidden", openN === 0);
+        renderOverview(); renderMonitors(); renderIncidents(); renderReport(); renderAlerts(); renderCatalog(); renderPublic(); renderROI();
       }
 
       function renderOverview() {
@@ -564,17 +824,23 @@
         const lats = state.monitors.filter(m => m.latency != null).map(m => m.latency);
         const avgLat = lats.length ? Math.round(lats.reduce((a, b) => a + b, 0) / lats.length) : 0;
         const secs = state.monitors.filter(m => m.secScore != null).map(m => m.secScore);
-        const avgSec = secs.length ? (secs.reduce((a, b) => a + b, 0) / secs.length).toFixed(1) : "—";
+        const avgSec = secs.length ? +(secs.reduce((a, b) => a + b, 0) / secs.length).toFixed(1) : 95;
         const gUp = globalUptime();
         const openN = state.incidents.filter(i => i.status !== "resolved").length;
-        const ssls = state.monitors.filter(m => m.sslDays != null).sort((a, b) => a.sslDays - b.sslDays);
+        const exps = [
+          ...state.monitors.filter(m => m.sslDays != null).map(m => ({ name: m.name, days: m.sslDays, kind: "SSL", st: m.status })),
+          ...state.monitors.filter(m => m.rdapDays != null).map(m => ({ name: m.name, days: m.rdapDays, kind: "Dominio RDAP", st: m.status })),
+        ].sort((a, b) => a.days - b.days);
 
         $("kpi-grid").innerHTML = `
           <div class="kpi"><div class="kpi-label">Disponibilidad 7 días</div><div class="kpi-val">${gUp.toFixed(2)}%</div><div class="kpi-sub">Objetivo SLA: 99.9%</div></div>
-          <div class="kpi"><div class="kpi-label">Servicios supervisados</div><div class="kpi-val">${state.monitors.length}</div><div class="kpi-sub">${up} ok · ${deg} degr. · ${down} caído</div></div>
+          <div class="kpi"><div class="kpi-label">Servicios activos</div><div class="kpi-val">${state.monitors.length}</div><div class="kpi-sub">${up} ok · ${deg} degr. · ${down} caído</div></div>
           <div class="kpi"><div class="kpi-label">Latencia media</div><div class="kpi-val">${avgLat} ms</div><div class="kpi-sub">Web, APIs, DNS y TCP</div></div>
-          <div class="kpi"><div class="kpi-label">Seguridad HTTP/Correo</div><div class="kpi-val">${avgSec}/100</div><div class="kpi-sub">Cabeceras, SPF y DMARC</div></div>
-          <div class="kpi"><div class="kpi-label">Incidentes activos</div><div class="kpi-val">${openN}</div><div class="kpi-sub">${ssls.filter(s => s.sslDays <= 30).length} SSL por renovar (&lt;30d)</div></div>`;
+          <div class="kpi"><div class="kpi-label">Seguridad Digital</div><div class="kpi-val">${avgSec}/100</div><div class="kpi-sub">Cabeceras, fugas, SPF/RBL</div></div>
+          <div class="kpi"><div class="kpi-label">Incidentes activos</div><div class="kpi-val">${openN}</div><div class="kpi-sub">${exps.filter(x => x.days <= 45).length} vencimientos próximos</div></div>`;
+
+        $("ov-gauges").innerHTML = gaugeSvg(gUp, "SLA 7 días", "#10B981", `${gUp.toFixed(1)}%`) + gaugeSvg(avgSec, "Seguridad", state.brand.color, `${Math.round(avgSec)}`);
+        renderLatencyChart();
 
         const cats = {};
         state.monitors.forEach(m => {
@@ -589,7 +855,7 @@
           return `<div class="sub-card"><div><strong style="text-transform:capitalize">${esc(k)}</strong><div style="font-size:12px;color:var(--muted)">${v.up}/${v.total} operativos${v.deg ? ` · ${v.deg} degr.` : ""}${v.down ? ` · ${v.down} caído` : ""}</div></div>${badge(st)}</div>`;
         }).join("");
 
-        $("ssl-watch").innerHTML = ssls.map(c => `<div class="sub-card"><div><strong>${esc(c.name)}</strong><div style="font-size:12px;color:var(--muted)">Expira en ${c.sslDays} días</div></div>${badge(c.sslDays <= 7 ? "down" : c.sslDays <= 30 ? "degraded" : "up")}</div>`).join("");
+        $("ssl-watch").innerHTML = exps.map(c => `<div class="sub-card"><div><strong>${esc(c.name)}</strong> <span class="tag">${esc(c.kind)}</span><div style="font-size:12px;color:var(--muted)">Expira en ${c.days} días</div></div>${badge(c.st)}</div>`).join("");
         $("ov-incidents").innerHTML = incTableMarkup(state.incidents.slice(0, 3), false);
       }
 
@@ -612,6 +878,7 @@
               <div style="font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
                 ${m.latency != null ? `<span class="mono" style="color:var(--ink);font-weight:600">${m.latency} ms</span>` : ""}
                 ${m.sslDays != null ? `<span>SSL ${m.sslDays}d</span>` : ""}
+                ${m.rdapDays != null ? `<span>RDAP ${m.rdapDays}d</span>` : ""}
                 ${m.secScore != null ? `<span>Grado ${m.secGrade} (${m.secScore}/100)</span>` : ""}
                 <span>· ${m.uptime.toFixed(2)}%</span>
               </div>
@@ -622,7 +889,7 @@
               <button type="button" data-act="pause" data-id="${m.id}" class="btn btn-secondary btn-sm">${m.paused ? "Reanudar" : "Pausar"}</button>
             </div>
           </article>`;
-        }).join("") : `<div class="panel" style="text-align:center;color:var(--muted)">Sin servicios que coincidan con el filtro.</div>`;
+        }).join("") : `<div class="panel" style="text-align:center;color:var(--muted)">Sin servicios con ese filtro.</div>`;
       }
 
       function incTableMarkup(list, actions) {
@@ -651,10 +918,10 @@
             <div class="kpi"><div class="kpi-label">Disponibilidad (${state.days}d)</div><div class="kpi-val">${gUp.toFixed(3)}%</div><div class="kpi-sub">${gUp >= 99.9 ? "SLA Cumplido" : "Objetivo 99.9%"}</div></div>
             <div class="kpi"><div class="kpi-label">Incidentes / MTTR</div><div class="kpi-val">${state.incidents.length}</div><div class="kpi-sub">MTTR medio: 26.5 min</div></div>
             <div class="kpi"><div class="kpi-label">Mantenimientos</div><div class="kpi-val">${state.maintenance.length}</div><div class="kpi-sub">Excluidos del SLA</div></div>
-            <div class="kpi"><div class="kpi-label">Servicios auditados</div><div class="kpi-val">${state.monitors.length}</div><div class="kpi-sub">12 tipologías activas</div></div>
+            <div class="kpi"><div class="kpi-label">Servicios auditados</div><div class="kpi-val">${state.monitors.length}</div><div class="kpi-sub">15 tipologías activas</div></div>
           </div>
           <div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Tipo</th><th>Latencia</th><th>Mantenimiento</th><th>Disponibilidad</th></tr></thead><tbody>
-            ${state.monitors.map(m => `<tr><td><strong>${esc(m.name)}</strong></td><td class="mono">${esc(m.type)}</td><td class="mono">${m.latency != null ? m.latency + " ms" : "—"}</td><td>0m</td><td><strong>${m.uptime.toFixed(2)}%</strong></td></tr>`).join("")}
+            ${state.monitors.map(m => `<tr><td><strong>${esc(m.name)}</strong></td><td class="mono">${esc(m.type)}</td><td class="mono">${m.latency != null ? m.latency + " ms" : "—"}</td><td>0m</td><td class="mono"><strong>${m.uptime.toFixed(2)}%</strong></td></tr>`).join("")}
           </tbody></table></div>`;
       }
 
@@ -679,7 +946,7 @@
         $("pub-banner").className = `status-banner ${cls}`;
         $("pub-banner").innerHTML = `<span style="display:flex;align-items:center;gap:10px"><span class="dot" style="width:11px;height:11px"></span>${txt}</span><span style="font-size:12px;font-weight:500">Actualizado en tiempo real</span>`;
         $("pub-services").innerHTML = state.monitors.map(m => `<div class="pub-item">
-          <div class="pub-top"><div><strong>${esc(m.name)}</strong> <span class="tag">${esc(m.cat)}</span></div><div style="display:flex;align-items:center;gap:8px">${badge(m.status)}<span class="mono" style="font-size:12px;color:var(--muted)">${m.uptime.toFixed(2)}%</span></div></div>
+          <div class="pub-top"><div><strong>${esc(m.name)}</strong> <span class="tag">${esc(m.cat)}</span></div><div style="display:flex;align-items:center;gap:8px">${m.latency != null ? `<span class="mono" style="font-size:12px;color:var(--muted)">${m.latency} ms</span>` : ""}${badge(m.status)}<span class="mono" style="font-size:12px;color:var(--muted)">${m.uptime.toFixed(2)}%</span></div></div>
           <div class="bars">${m.bars.map(b => `<span class="bar bar-${b}"></span>`).join("")}</div>
         </div>`).join("");
         $("pub-mw").innerHTML = state.maintenance.map(m => `<div class="panel" style="padding:14px 16px"><div class="pub-top"><strong>${esc(m.title)}</strong><span class="badge b-maintenance">Programado</span></div><div class="mono" style="font-size:12px;color:var(--muted);margin-top:4px">${esc(m.window)}</div><p style="margin:6px 0 0;font-size:12.5px;color:var(--ink-2)">${esc(m.desc)}</p></div>`).join("");
@@ -689,16 +956,25 @@
       function switchView(v) {
         state.view = v;
         const titles = {
-          overview: ["Resumen ejecutivo", "Visión consolidada de disponibilidad SLA, seguridad web/correo e incidentes."],
-          monitors: ["Servicios monitorizados", "Supervisión continua de web, APIs, SSL, cabeceras, DNS, correo, TCP, SMTP y backups."],
+          overview: ["Resumen ejecutivo", "Telemetría consolidada de disponibilidad SLA, seguridad digital e incidentes."],
+          monitors: ["Servicios monitorizados", "Supervisión continua de los 15 tipos de servicio empresariales."],
           incidents: ["Gestión de incidentes", "Detección automática, reconocimiento, recuperación y post-mortem."],
-          reports: ["Informes ejecutivos SLA", "Informes descargables e imprimibles para dirección y clientes."],
+          reports: ["Informes SLA y Auditoría", "Informes descargables e imprimibles con tu Marca Blanca."],
           alerts: ["Alertas y mantenimiento", "Integraciones multicanal con secretos redactados y ventanas sin ruido."],
-          catalog: ["Catálogo de cobertura y planes", "Los 12 servicios empresariales y planes comerciales orientativos."],
+          whitelabel: ["Marca Blanca para Agencias", "Personaliza logotipo, color corporativo, dominio propio y pie de informes en directo."],
+          roi: ["Calculadora ROI y Coste de Caída", "Cuantifica el impacto económico de caídas web, SSL o correo frente a MiauWatch."],
+          catalog: ["Catálogo de cobertura y planes", "Los 15 servicios empresariales y planes comerciales orientativos."],
         };
         $("p-title").textContent = titles[v][0]; $("p-sub").textContent = titles[v][1];
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
-        ["overview", "monitors", "incidents", "reports", "alerts", "catalog"].forEach(id => $(`v-${id}`).classList.toggle("hidden", id !== v));
+        ["overview", "monitors", "incidents", "reports", "alerts", "whitelabel", "roi", "catalog"].forEach(id => $(`v-${id}`).classList.toggle("hidden", id !== v));
+      }
+
+      function showMode(pub) {
+        $("wrap-dash").classList.toggle("hidden", pub);
+        $("wrap-pub").classList.toggle("hidden", !pub);
+        $("mode-dash").classList.toggle("active", !pub);
+        $("mode-pub").classList.toggle("active", pub);
       }
 
       function openNewMonitor(pre = "http") {
@@ -726,7 +1002,7 @@
       }
 
       function openAudit() {
-        openModal("Auditoría exprés de dominio cliente (8 controles)", `<p style="margin:0 0 12px;font-size:13px;color:var(--ink-2)">Simula el flujo comercial en vivo: introduce un dominio y MiauWatch evaluará 8 controles críticos (Web HTTPS, SSL, Cabeceras Seguridad, Archivos Expuestos, Correo MX/SPF/DMARC, Listas Negras RBL, Caducidad RDAP y Autoridad DNS).</p>
+        openModal("Auditoría exprés de dominio cliente (8 controles)", `<p style="margin:0 0 12px;font-size:13px;color:var(--ink-2)">Introduce un dominio y MiauWatch evaluará 8 controles críticos (Web HTTPS, SSL, Cabeceras Seguridad, Archivos Expuestos, Correo MX/SPF/DMARC, Listas Negras RBL, Caducidad RDAP y Autoridad DNS).</p>
           <form id="f-aud" class="form">
             <label class="field">Dominio de la empresa<input id="fa-d" class="input input-full" required value="empresa-cliente.es" /></label>
             <div class="modal-foot"><button type="button" id="fa-c" class="btn btn-secondary">Cancelar</button><button type="submit" class="btn btn-primary">Auditar 8 controles ahora</button></div>
@@ -747,7 +1023,7 @@
             ...state.monitors,
           ];
           closeModal(); renderAll(); switchView("monitors");
-          toast(`Auditoría completada sobre ${d}: 8 controles evaluados. Abre «Informes» para el PDF ejecutivo.`);
+          toast(`Auditoría completada sobre ${d}: 8 controles evaluados.`);
         };
       }
 
@@ -773,72 +1049,59 @@
           .map(m => ({
             prio: m.status === "down" ? "ALTA" : m.status === "degraded" ? "MEDIA" : "BAJA",
             cls: m.status === "down" ? "b-down" : m.status === "degraded" ? "b-degraded" : "b-maintenance",
-            name: m.name,
-            finding: m.summary,
-            action: (m.recs && m.recs[0]) || "Revisar y normalizar el servicio.",
+            name: m.name, finding: m.summary, action: (m.recs && m.recs[0]) || "Revisar y normalizar el servicio.",
           }));
 
-        openModal("Informe Ejecutivo de Auditoría Inicial (Pre-venta)", `<div class="stack">
-          <div class="sub-card">
+        openModal(`${state.brand.name} · Informe de Auditoría Inicial`, `<div class="stack">
+          <div class="sub-card" style="border-top:3px solid ${esc(state.brand.color)}">
             <div>
-              <div class="label-xs" style="color:var(--brand)">Diagnóstico de Salud Digital</div>
+              <div class="label-xs" style="color:${esc(state.brand.color)}">${esc(state.brand.name)} · Diagnóstico Digital</div>
               <strong style="font-size:16px">NorteTech Comercio Digital S.L.</strong>
               <div style="font-size:12px;color:var(--muted)">${state.monitors.length} controles evaluados en 5 pilares ejecutivos</div>
             </div>
             <div style="text-align:center;padding:8px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border)">
-              <div style="font-size:26px;font-weight:800;line-height:1;color:var(--brand)">${globalGrade}</div>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${globalScore}/100</div>
+              <div style="font-size:26px;font-weight:800;line-height:1;color:${esc(state.brand.color)}">${globalGrade}</div>
+              <div class="mono" style="font-size:11.5px;color:var(--muted);margin-top:3px">${globalScore}/100</div>
             </div>
           </div>
-          <div>
-            <div class="label-xs" style="margin-bottom:6px">Puntuación por pilar de negocio</div>
-            <div class="stack">${pillars.map(p => `<div class="sub-card"><div><strong>${esc(p.title)}</strong><div style="font-size:12px;color:var(--muted)">${p.count} controles</div></div><span class="badge ${p.score >= 85 ? "b-up" : p.score >= 60 ? "b-degraded" : "b-down"}">${p.score}/100 · Grado ${p.grade}</span></div>`).join("")}</div>
-          </div>
-          <div>
-            <div class="label-xs" style="margin-bottom:6px">Riesgos priorizados y plan de remediación</div>
-            <div class="table-wrap"><table><thead><tr><th>Prioridad</th><th>Servicio y hallazgo</th><th>Acción recomendada</th></tr></thead><tbody>
-              ${risks.slice(0, 6).map(r => `<tr><td><span class="badge ${r.cls}">${r.prio}</span></td><td><strong>${esc(r.name)}</strong><div style="font-size:11.5px;color:var(--muted)">${esc(r.finding)}</div></td><td>${esc(r.action)}</td></tr>`).join("")}
-            </tbody></table></div>
-          </div>
+          <div class="stack">${pillars.map(p => `<div class="sub-card"><div><strong>${esc(p.title)}</strong><div style="font-size:12px;color:var(--muted)">${p.count} controles</div></div><span class="badge ${p.score >= 85 ? "b-up" : p.score >= 60 ? "b-degraded" : "b-down"}">${p.score}/100 · Grado ${p.grade}</span></div>`).join("")}</div>
+          <div class="table-wrap"><table><thead><tr><th>Prioridad</th><th>Servicio y hallazgo</th><th>Acción recomendada</th></tr></thead><tbody>
+            ${risks.slice(0, 6).map(r => `<tr><td><span class="badge ${r.cls}">${r.prio}</span></td><td><strong>${esc(r.name)}</strong><div style="font-size:11.5px;color:var(--muted)">${esc(r.finding)}</div></td><td>${esc(r.action)}</td></tr>`).join("")}
+          </tbody></table></div>
+          <div style="font-size:11.5px;color:var(--muted)">${esc(state.brand.footer)}</div>
           <div class="modal-foot">
             <button type="button" id="aud-dl-md" class="btn btn-secondary">Descargar Markdown</button>
             <button type="button" onclick="window.print()" class="btn btn-primary">Imprimir / Guardar PDF</button>
           </div>
         </div>`);
         $("aud-dl-md").onclick = () => {
-          const md = [
-            "# Informe Ejecutivo de Auditoría Digital Inicial — NorteTech Comercio Digital S.L.",
-            `Nota global: **${globalGrade} (${globalScore}/100)** · Controles evaluados: ${state.monitors.length}`,
-            "", "## Pilares",
-            ...pillars.map(p => `- **${p.title}**: ${p.score}/100 (Grado ${p.grade})`),
-            "", "## Riesgos priorizados",
-            ...risks.map(r => `- [${r.prio}] **${r.name}**: ${r.action}`),
-          ].join("\n");
+          const md = [`# ${state.brand.name} — Informe de Auditoría Digital Inicial`, `Nota global: **${globalGrade} (${globalScore}/100)**`, "", ...pillars.map(p => `- **${p.title}**: ${p.score}/100 (${p.grade})`), "", ...risks.map(r => `- [${r.prio}] **${r.name}**: ${r.action}`)].join("\n");
           const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" })); a.download = "miauwatch-auditoria-inicial.md"; a.click();
-          toast("Informe de Auditoría Inicial descargado en Markdown.");
+          toast("Informe de Auditoría descargado en Markdown.");
         };
       }
 
       // Wire events
-      $("mode-dash").onclick = () => { $("wrap-dash").classList.remove("hidden"); $("wrap-pub").classList.add("hidden"); $("mode-dash").classList.add("active"); $("mode-pub").classList.remove("active"); };
-      $("mode-pub").onclick = () => { $("wrap-dash").classList.add("hidden"); $("wrap-pub").classList.remove("hidden"); $("mode-pub").classList.add("active"); $("mode-dash").classList.remove("active"); };
+      $("mode-dash").onclick = () => showMode(false);
+      $("mode-pub").onclick = () => showMode(true);
+      $("pub-back").onclick = () => showMode(false);
       $("theme-toggle").onclick = () => {
-        const dark = document.documentElement.getAttribute("data-theme") === "dark";
-        document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
-        $("theme-toggle").textContent = dark ? "Tema oscuro" : "Tema claro";
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+        $("theme-toggle").textContent = isLight ? "Modo claro" : "Modo oscuro";
       };
       document.querySelectorAll(".nav-btn").forEach(b => (b.onclick = () => switchView(b.dataset.view)));
       document.querySelectorAll("[data-jump]").forEach(b => (b.onclick = () => switchView(b.dataset.jump)));
       $("top-new").onclick = () => openNewMonitor("http"); $("side-new").onclick = () => openNewMonitor("http");
       $("top-audit").onclick = openAudit; $("side-audit").onclick = openAudit;
-      $("btn-check-all").onclick = () => { state.monitors.forEach(m => { if (m.latency != null) m.latency = Math.max(14, m.latency + Math.round((Math.random() - 0.5) * 22)); }); renderAll(); toast(`Revisión global completada (${state.monitors.length} servicios).`); };
+      $("btn-check-all").onclick = () => { state.monitors.forEach(m => { if (m.latency != null) m.latency = Math.max(14, m.latency + Math.round((Math.random() - 0.5) * 26)); }); renderAll(); toast(`Telemetría actualizada: ${state.monitors.length} servicios comprobados.`); };
       $("cat-pills").onclick = (e) => { const b = e.target.closest("[data-cat]"); if (b) { state.cat = b.dataset.cat; renderMonitors(); } };
       $("q-status").onchange = (e) => { state.status = e.target.value; renderMonitors(); };
       $("q-search").oninput = (e) => { state.search = e.target.value; renderMonitors(); };
       $("mon-list").onclick = (e) => {
         const b = e.target.closest("[data-act]"); if (!b) return;
         const m = state.monitors.find(x => x.id === b.dataset.id); if (!m) return;
-        if (b.dataset.act === "check") { if (m.latency != null) m.latency = Math.max(12, m.latency + Math.round((Math.random() - 0.5) * 18)); renderAll(); toast(`Comprobado "${m.name}": ${m.summary}`); }
+        if (b.dataset.act === "check") { if (m.latency != null) m.latency = Math.max(12, m.latency + Math.round((Math.random() - 0.5) * 20)); renderAll(); toast(`Comprobado "${m.name}": ${m.summary}`); }
         else if (b.dataset.act === "pause") { m.paused = !m.paused; renderAll(); toast(m.paused ? "Monitor pausado." : "Monitor reanudado."); }
         else if (b.dataset.act === "detail") {
           openModal(m.name, `<div class="stack">
@@ -859,20 +1122,20 @@
             i.status = "resolved"; i.notes = "Incidencia mitigada y verificación completada.";
             const m = state.monitors.find(x => x.id === i.monitorId);
             if (m) { m.status = "up"; m.summary = "Servicio recuperado y operando con normalidad"; m.bars[m.bars.length - 1] = "up"; }
-            state.deliveries.unshift({ ts: "2026-12-22 14:02", event: "recovery", status: "simulated", detail: `Recuperación notificada para ${i.service}` });
+            state.deliveries.unshift({ ts: "2026-12-22 14:40", event: "recovery", status: "simulated", detail: `Recuperación notificada para ${i.service}` });
           }
           renderAll(); toast("Incidente resuelto y recuperación notificada.");
         }
       };
       $("rep-days").onchange = (e) => { state.days = parseInt(e.target.value, 10); renderReport(); };
       $("btn-md").onclick = () => {
-        const md = [`# Informe SLA — NorteTech Comercio Digital S.L.`, `Período: últimos ${state.days} días · Disponibilidad global: ${globalUptime().toFixed(3)}%`, "", "| Servicio | Tipo | Disponibilidad |", "| --- | --- | --- |", ...state.monitors.map(m => `| ${m.name} | ${m.type} | ${m.uptime.toFixed(2)}% |`)].join("\n");
+        const md = [`# ${state.brand.name} — Informe SLA`, `Período: últimos ${state.days} días · Disponibilidad global: ${globalUptime().toFixed(3)}%`, "", "| Servicio | Tipo | Disponibilidad |", "| --- | --- | --- |", ...state.monitors.map(m => `| ${m.name} | ${m.type} | ${m.uptime.toFixed(2)}% |`)].join("\n");
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" })); a.download = `miauwatch-sla-${state.days}d.md`; a.click();
         toast("Informe Markdown descargado.");
       };
       $("btn-pdf").onclick = () => window.print();
       $("btn-audit-pdf").onclick = openExecutiveAuditReport;
-      $("ch-list").onclick = (e) => { const id = e.target.dataset.tch; if (!id) return; const c = state.channels.find(x => x.id === id); state.deliveries.unshift({ ts: "2026-12-22 14:03", event: "test", status: "simulated", detail: `Prueba enviada a ${c.name} (${c.target})` }); renderAlerts(); toast(`Prueba registrada en ${c.name}.`); };
+      $("ch-list").onclick = (e) => { const id = e.target.dataset.tch; if (!id) return; const c = state.channels.find(x => x.id === id); state.deliveries.unshift({ ts: "2026-12-22 14:41", event: "test", status: "simulated", detail: `Prueba enviada a ${c.name} (${c.target})` }); renderAlerts(); toast(`Prueba registrada en ${c.name}.`); };
       $("btn-ch").onclick = () => {
         openModal("Añadir canal de alerta", `<form id="f-ch" class="form">
           <label class="field">Nombre<input id="fc-n" class="input input-full" required placeholder="Ej. Slack Operaciones" /></label>
@@ -891,8 +1154,48 @@
         </form>`);
         $("f-mw").onsubmit = (e) => { e.preventDefault(); state.maintenance.unshift({ id: "mw" + Date.now(), title: $("fw-t").value.trim(), window: $("fw-w").value.trim(), desc: $("fw-d").value.trim() }); closeModal(); renderAll(); toast("Mantenimiento añadido."); };
       };
+
+      // White-label studio live controls
+      function syncWLInputs() {
+        $("wl-name").value = state.brand.name;
+        $("wl-color").value = state.brand.color;
+        $("wl-domain").value = state.brand.domain;
+        $("wl-footer").value = state.brand.footer;
+      }
+      $("wl-presets").onclick = (e) => {
+        const b = e.target.closest("[data-preset]"); if (!b) return;
+        state.brand = { ...PRESETS[b.dataset.preset] };
+        $("wl-presets").querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p === b));
+        syncWLInputs(); applyBrand(); renderOverview();
+        toast(`Marca blanca aplicada: ${state.brand.name}`);
+      };
+      ["wl-name", "wl-color", "wl-domain", "wl-footer"].forEach(id => {
+        $(id).oninput = () => {
+          state.brand = { name: $("wl-name").value.trim() || "MiauWatch", color: $("wl-color").value.trim(), domain: $("wl-domain").value.trim(), footer: $("wl-footer").value.trim() };
+          applyBrand(); renderOverview();
+        };
+      });
+      $("wl-swatches").onclick = (e) => {
+        const s = e.target.closest(".swatch"); if (!s) return;
+        $("wl-color").value = s.dataset.col;
+        state.brand.color = s.dataset.col;
+        applyBrand(); renderOverview();
+      };
+      $("wl-apply-pub").onclick = () => showMode(true);
+
+      // ROI live controls
+      ["r-rev", "r-emp", "r-hrs", "r-plan"].forEach(id => { $(id).oninput = renderROI; $(id).onchange = renderROI; });
+      $("r-copy").onclick = async () => {
+        try { await navigator.clipboard.writeText(state.roiText); toast("Argumento ROI copiado al portapapeles."); }
+        catch (_) { toast(state.roiText); }
+      };
       $("cat-cards").onclick = (e) => { const b = e.target.closest("[data-use]"); if (b) openNewMonitor(b.dataset.use); };
 
+      // Reloj UTC en vivo
+      const tickClock = () => { $("live-clock").textContent = `${new Date().toISOString().slice(11, 19)} UTC · LIVE`; };
+      tickClock(); setInterval(tickClock, 1000);
+
+      applyBrand();
       renderAll();
     })();
   </script>
