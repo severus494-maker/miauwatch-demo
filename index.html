@@ -538,6 +538,11 @@
     }
     .pulse-row { cursor: pointer; padding: 6px 8px; margin: 0 -8px; border-radius: var(--radius-sm); transition: background 0.14s ease; }
     .pulse-row:hover { background: var(--surface-elevated); }
+    .expiry-item { cursor: pointer; transition: border-color 0.14s ease; }
+    .expiry-item:hover { border-color: var(--border-strong); }
+    .pill-alert { border-color: color-mix(in srgb, var(--degraded) 45%, transparent); color: var(--degraded); }
+    .pill-alert.active { background: var(--down); border-color: var(--down); color: #FFFFFF; }
+    .client-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
     .timing-box { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 14px; margin: 12px 0; }
     .timing-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--border); margin: 10px 0; gap: 2px; }
     .timing-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--ink-muted); }
@@ -590,6 +595,7 @@
         <button class="nav-item" data-view="alerts">Avisos y mantenimiento</button>
 
         <div class="nav-group">Cliente y agencia</div>
+        <button class="nav-item" data-view="portfolio"><span>Cartera de clientes</span><span class="badge-num" id="nav-port-count">3</span></button>
         <button class="nav-item" data-view="reports">Informes y PDFs</button>
         <button class="nav-item" data-view="whitelabel">Marca Blanca</button>
         <button class="nav-item" data-view="roi">Calculadora ROI</button>
@@ -693,10 +699,25 @@
             <button class="pill" data-cat="correo">Correo</button>
             <button class="pill" data-cat="infraestructura">Infraestructura</button>
             <button class="pill" data-cat="procesos">Procesos</button>
+            <button class="pill pill-alert" id="btn-only-problems" type="button">Solo con problemas (4)</button>
           </div>
           <input class="input" id="mon-search" type="search" placeholder="Buscar servicio o dominio..." style="min-width:230px" />
         </div>
         <div id="monitors-container"></div>
+      </section>
+
+      <!-- VISTA CARTERA DE CLIENTES (AGENCIA) -->
+      <section id="view-portfolio" class="hidden">
+        <div class="metrics-ribbon" id="portfolio-kpis"></div>
+        <div class="toolbar">
+          <div class="pills">
+            <button class="pill pill-alert" id="btn-port-problems" type="button">Solo empresas con incidencias o avisos</button>
+          </div>
+          <input class="input" id="port-search" type="search" placeholder="Buscar empresa o dominio..." style="min-width:230px" />
+        </div>
+        <div class="panel">
+          <div class="table-wrap" id="portfolio-table"></div>
+        </div>
       </section>
 
       <!-- VISTA 3: INCIDENTES -->
@@ -1376,7 +1397,7 @@
       $("ssl-list").innerHTML = exp.map(x => {
         const pct = Math.max(8, Math.min(100, Math.round((x.days / x.maxDays) * 100)));
         const col = x.days <= 15 ? "var(--degraded)" : x.days <= 45 ? "var(--brand)" : "var(--up)";
-        return `<div class="expiry-item">
+        return `<div class="expiry-item" onclick="openDetail(${x.id})" title="Pulsa para ver el diagnóstico">
           <div class="expiry-top">
             <div>
               <strong>${esc(x.name.replace("Certificado SSL · ", ""))}</strong> <span class="type-chip">${x.kind}</span>
@@ -1399,9 +1420,110 @@
         </div>`).join("");
     }
 
+    let onlyProblems = false;
+    let portOnlyProblems = false;
+    let activeClientId = "nortetech";
+
+    const portfolioClients = [
+      { id: "nortetech", name: "NorteTech Comercio Digital S.L.", preset: "miau", plan: "PRO", sla: 99.9, uptime: 99.72, sec: 98, total: 19, up: 15, deg: 3, down: 1, openInc: 1, expDays: 14, expLabel: "SSL (14d)", status: "down", domain: "estado.nortetech.es", color: "#E06D3B" },
+      { id: "clinica", name: "Clínica VitalSalud S.L.", preset: "clinica", plan: "PRO", sla: 99.9, uptime: 99.94, sec: 86, total: 14, up: 13, deg: 1, down: 0, openInc: 0, expDays: 9, expLabel: "SSL (9d)", status: "degraded", domain: "estado.clinicavitalsalud.es", color: "#1F9D74" },
+      { id: "bodega", name: "Bodegas Ribera S.A.", preset: "bodega", plan: "STARTER", sla: 99.5, uptime: 99.81, sec: 82, total: 11, up: 10, deg: 1, down: 0, openInc: 0, expDays: 26, expLabel: "Dominio (26d)", status: "degraded", domain: "estado.bodegasribera.es", color: "#C2415C" },
+      { id: "brava", name: "Estudio Jurídico Vega & Asoc.", preset: "agencia", plan: "PRO", sla: 99.9, uptime: 100.0, sec: 97, total: 12, up: 12, deg: 0, down: 0, openInc: 0, expDays: 84, expLabel: "SSL (84d)", status: "up", domain: "status.estudiobrava.es", color: "#3B82F6" },
+      { id: "atlantico", name: "Logística Atlántico S.L.", preset: "agencia", plan: "AGENCY", sla: 99.95, uptime: 99.99, sec: 95, total: 22, up: 22, deg: 0, down: 0, openInc: 0, expDays: 112, expLabel: "Dominio (112d)", status: "up", domain: "estado.logisticaatlantico.es", color: "#0EA5E9" }
+    ];
+
+    function isProblemMonitor(m) {
+      return m.status === "down" || m.status === "degraded" || (m.sslDays !== undefined && m.sslDays <= 30) || (m.rdapDays !== undefined && m.rdapDays <= 30);
+    }
+
+    function renderPortfolio() {
+      // Sincroniza la fila de NorteTech con el estado real de la demo
+      const nt = portfolioClients.find(c => c.id === "nortetech");
+      if (nt) {
+        nt.total = monitors.length;
+        nt.up = monitors.filter(m => m.status === "up").length;
+        nt.deg = monitors.filter(m => m.status === "degraded").length;
+        nt.down = monitors.filter(m => m.status === "down").length;
+        nt.openInc = incidents.filter(i => i.status !== "resolved").length;
+        nt.status = nt.down > 0 || nt.openInc > 0 ? "down" : nt.deg > 0 ? "degraded" : "up";
+      }
+
+      const withIssues = portfolioClients.filter(c => c.status !== "up").length;
+      const downClients = portfolioClients.filter(c => c.status === "down").length;
+      const totalMons = portfolioClients.reduce((a, c) => a + c.total, 0);
+      const totalInc = portfolioClients.reduce((a, c) => a + c.openInc, 0);
+      const expSoon = portfolioClients.filter(c => c.expDays <= 30).length;
+
+      $("nav-port-count").textContent = withIssues;
+      $("nav-port-count").classList.toggle("hidden", withIssues === 0);
+
+      $("portfolio-kpis").innerHTML = `
+        <div class="metric-cell"><div class="kpi-label">Empresas gestionadas</div><div class="kpi-value">${portfolioClients.length}</div><div class="kpi-sub">${totalMons} servicios en cartera</div></div>
+        <div class="metric-cell"><div class="kpi-label">Requieren atención</div><div class="kpi-value" style="color:${withIssues ? "var(--down)" : "var(--up)"}">${withIssues}</div><div class="kpi-sub">${downClients} con caída · ${withIssues - downClients} con aviso</div></div>
+        <div class="metric-cell"><div class="kpi-label">Incidentes abiertos</div><div class="kpi-value">${totalInc}</div><div class="kpi-sub">En toda la cartera</div></div>
+        <div class="metric-cell"><div class="kpi-label">Renovaciones &lt; 30 días</div><div class="kpi-value">${expSoon}</div><div class="kpi-sub">SSL y dominios RDAP</div></div>`;
+
+      const q = ($("port-search").value || "").toLowerCase();
+      const rows = portfolioClients.filter(c =>
+        (!portOnlyProblems || c.status !== "up") &&
+        (!q || `${c.name} ${c.domain} ${c.plan}`.toLowerCase().includes(q))
+      );
+
+      $("portfolio-table").innerHTML = rows.length ? `<table>
+        <thead><tr><th>Empresa cliente</th><th>Estado</th><th>Servicios</th><th>SLA 7d</th><th>Seguridad</th><th>Próx. vencimiento</th><th>Acciones</th></tr></thead>
+        <tbody>
+          ${rows.map(c => `<tr>
+            <td>
+              <div><span class="client-dot" style="background:${c.color}"></span><strong>${esc(c.name)}</strong> ${c.id === activeClientId ? `<span class="type-chip">Activa</span>` : ""}</div>
+              <div class="muted-sm mono">${esc(c.domain)} · Plan ${c.plan}</div>
+            </td>
+            <td>${badge(c.status)}</td>
+            <td class="mono">${c.up}/${c.total}${c.down ? ` · <span style="color:var(--down)">${c.down} caído</span>` : ""}${c.deg ? ` · <span style="color:var(--degraded)">${c.deg} aviso</span>` : ""}</td>
+            <td class="mono">${c.uptime.toFixed(2).replace(".", ",")}%<div class="muted-sm">Meta ${c.sla}%</div></td>
+            <td class="mono">${c.sec}/100</td>
+            <td class="mono">${esc(c.expLabel)}</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm btn-primary" type="button" onclick="openClientFromPortfolio('${c.id}', false)">Abrir panel</button>
+                <button class="btn btn-sm btn-ghost" type="button" onclick="openClientFromPortfolio('${c.id}', true)">/status ↗</button>
+              </div>
+            </td>
+          </tr>`).join("")}
+        </tbody></table>` : `<div class="muted-sm" style="text-align:center;padding:20px">No hay empresas que coincidan con ese filtro.</div>`;
+    }
+
+    window.openClientFromPortfolio = (clientId, toStatus) => {
+      const c = portfolioClients.find(x => x.id === clientId);
+      if (!c) return;
+      activeClientId = c.id;
+      Object.assign(brandState, PRESETS[c.preset] || PRESETS.miau);
+      if (c.id !== "nortetech") {
+        brandState.domain = c.domain;
+        brandState.color = c.color;
+      }
+      syncWLInputs();
+      applyBrand();
+      document.querySelector(".org-name").textContent = c.name;
+      renderPortfolio();
+      if (toStatus) {
+        $("mode-status").click();
+        toast(`Abierta página pública de ${c.name}.`);
+      } else {
+        switchView("overview");
+        toast(`Cuenta cambiada a ${c.name} (Marca Blanca aplicada).`);
+      }
+    };
+
     function renderMonitors() {
+      const probCount = monitors.filter(isProblemMonitor).length;
+      const probBtn = $("btn-only-problems");
+      if (probBtn) {
+        probBtn.textContent = `Solo con problemas (${probCount})`;
+        probBtn.classList.toggle("active", onlyProblems);
+      }
       const q = ($("mon-search").value || "").toLowerCase();
       const filtered = monitors.filter(m =>
+        (!onlyProblems || isProblemMonitor(m)) &&
         (!activeCat || m.cat === activeCat) &&
         (!q || `${m.name} ${m.target} ${m.type}`.toLowerCase().includes(q))
       );
@@ -1421,7 +1543,7 @@
             <button class="btn btn-sm btn-ghost" type="button" onclick="openDetail(${m.id})">Diagnóstico</button>
             <button class="btn btn-sm btn-secondary" type="button" onclick="recheck(${m.id})">Comprobar</button>
           </div>
-        </div>`).join("") || `<div class="panel muted-sm" style="text-align:center">No hay servicios que coincidan con esa búsqueda.</div>`;
+        </div>`).join("") || `<div class="panel muted-sm" style="text-align:center">No hay servicios que coincidan con ese filtro.</div>`;
     }
 
     function renderIncidents() {
@@ -1450,6 +1572,8 @@
       const banner = $("public-banner");
       banner.style.borderLeftColor = hasDown ? "var(--down)" : "var(--up)";
       banner.innerHTML = `<span style="display:flex;align-items:center;gap:10px"><span class="pulse-dot" style="background:${hasDown ? "var(--down)" : "var(--up)"}"></span><span>${hasDown ? "Aviso abierto en 1 servicio de copias internas" : "Todos los servicios funcionando con normalidad"}</span></span><span class="muted-sm mono">Actualizado hace 1 min</span>`;
+      const heading = $("public-services-heading");
+      if (heading) heading.textContent = `Servicios monitorizados (${monitors.length})`;
       $("public-services").innerHTML = monitors.map(m => {
         const bars = Array.from({ length: 24 }, (_, idx) => {
           const st = m.status === "down" && idx >= 21 ? "down" : m.status === "degraded" && idx >= 20 ? "degraded" : "up";
@@ -1529,21 +1653,23 @@
     function switchView(view) {
       const meta = {
         overview: ["Resumen del día", "Estado actual de tus servicios, avisos pendientes y próximas renovaciones."],
-        monitors: ["Servicios", "Todos los controles activos: web, APIs, seguridad, correo y copias."],
+        monitors: ["Servicios", "Todos los controles activos: web, SEO, CMS, APIs, seguridad, correo y copias."],
+        portfolio: ["Cartera de clientes", "Semáforo consolidado de todas las empresas que gestionas desde un solo lugar."],
         incidents: ["Incidentes", "Avisos detectados, seguimiento del equipo y notas de cierre."],
         reports: ["Informes y PDFs", "Documentos con tu marca listos para enviar a dirección o al cliente."],
         alerts: ["Avisos y mantenimiento", "Dónde enviamos las alertas y ventanas planificadas para no molestar."],
         whitelabel: ["Marca Blanca", "Pon tu logotipo, color y dominio propio en el panel, estado público y PDFs."],
         roi: ["Calculadora ROI", "Pon cifras reales al coste de una caída para justificar el servicio en minutos."],
-        catalog: ["Qué revisamos y planes", "Los 15 tipos de control incluidos y tarifas orientativas."]
+        catalog: ["Qué revisamos y planes", "Los 18 tipos de control incluidos y tarifas orientativas."]
       };
       $("page-title").textContent = meta[view][0];
       $("page-sub").textContent = meta[view][1];
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      ["overview","monitors","incidents","reports","alerts","whitelabel","roi","catalog"].forEach(v =>
+      ["overview","monitors","portfolio","incidents","reports","alerts","whitelabel","roi","catalog"].forEach(v =>
         $(`view-${v}`).classList.toggle("hidden", v !== view)
       );
       if (view === "roi") renderROI();
+      if (view === "portfolio") renderPortfolio();
     }
 
     document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
@@ -1570,12 +1696,22 @@
     });
 
     $("cat-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".pill");
+      const btn = e.target.closest(".pill[data-cat]");
       if (!btn) return;
       activeCat = btn.dataset.cat;
-      $("cat-pills").querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p === btn));
+      $("cat-pills").querySelectorAll(".pill[data-cat]").forEach(p => p.classList.toggle("active", p === btn));
       renderMonitors();
     });
+    $("btn-only-problems").addEventListener("click", () => {
+      onlyProblems = !onlyProblems;
+      renderMonitors();
+    });
+    $("btn-port-problems").addEventListener("click", () => {
+      portOnlyProblems = !portOnlyProblems;
+      $("btn-port-problems").classList.toggle("active", portOnlyProblems);
+      renderPortfolio();
+    });
+    $("port-search").addEventListener("input", renderPortfolio);
     $("mon-search").addEventListener("input", renderMonitors);
 
     $("check-all-btn").addEventListener("click", () => {
@@ -1680,6 +1816,7 @@
     function renderAll() {
       renderOverview();
       renderMonitors();
+      renderPortfolio();
       renderIncidents();
       renderReportTable();
       renderPublicStatus();
