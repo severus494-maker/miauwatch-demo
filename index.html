@@ -772,17 +772,29 @@
                 <button class="btn btn-sm btn-secondary" type="button" onclick="toast('Aviso de prueba enviado a Slack #sistemas.')">Probar</button>
               </div>
               <div class="simple-item">
-                <div><strong>Correo de Dirección</strong> <span class="type-chip">email</span><div class="muted-sm">operaciones@nortetech.es · Resumen semanal</div></div>
-                <button class="btn btn-sm btn-secondary" type="button" onclick="toast('Resumen de prueba enviado a operaciones@nortetech.es.')">Probar</button>
+                <div><strong>Correo de Dirección</strong> <span class="type-chip">email · SMTP</span><div class="muted-sm">operaciones@nortetech.es · Envío real SMTP/STARTTLS (HTML + texto)</div></div>
+                <button class="btn btn-sm btn-secondary" type="button" onclick="toast('Correo de prueba enviado vía SMTP/STARTTLS a operaciones@nortetech.es.')">Probar</button>
               </div>
             </div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h2>Mantenimientos programados</h2></div>
+            <div class="panel-head"><h2>Mantenimientos y operación automática</h2></div>
             <div class="simple-list">
               <div class="simple-item">
                 <div><strong>Actualización ERP nocturna</strong><div class="muted-sm">Domingo 02:00 — 04:00 UTC · Silencia alertas y no penaliza SLA</div></div>
                 <span class="status-badge status-maintenance"><span class="dot"></span>Programado</span>
+              </div>
+              <div class="simple-item">
+                <div><strong>Escalado de incidentes críticos</strong><div class="muted-sm">Reavisa cada 30 min (máx. 3 recordatorios) si nadie reconoce la caída</div></div>
+                <span class="status-badge status-up"><span class="dot"></span>Activo</span>
+              </div>
+              <div class="simple-item">
+                <div><strong>Poda automática de historial</strong><div class="muted-sm">Retención de 90 días para chequeos, alertas y limpieza de sesiones expiradas</div></div>
+                <span class="status-badge status-up"><span class="dot"></span>90 días</span>
+              </div>
+              <div class="simple-item">
+                <div><strong>Sesiones de clientes y seguridad HTTP</strong><div class="muted-sm">Login email + contraseña (scrypt), cookie HttpOnly 7d, CSRF, HSTS y rate limit</div></div>
+                <span class="status-badge status-up"><span class="dot"></span>Grado A+</span>
               </div>
             </div>
           </div>
@@ -819,7 +831,7 @@
                   <input id="wl-color" class="input mono" type="text" maxlength="7" value="#E06D3B" />
                 </label>
                 <label class="field">
-                  <span>Dominio de página pública</span>
+                  <span>Dominio propio (enrutamiento automático CNAME / Host)</span>
                   <input id="wl-domain" class="input mono" type="text" value="estado.nortetech.es" />
                 </label>
               </div>
@@ -966,12 +978,12 @@
   </div>
 
   <!-- MODAL: REVISIÓN RÁPIDA DE DOMINIO -->
-  <div id="modal-audit" class="modal hidden">
+  <div id="modal-audit" class="modal hidden" role="dialog" aria-modal="true" aria-label="Revisión rápida de dominio">
     <div class="modal-bg" onclick="closeModals()"></div>
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <h2 style="margin:0;font-family:var(--font-display);font-size:18px">Revisión rápida de dominio (11 controles)</h2>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()">✕</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()" aria-label="Cerrar">✕</button>
       </div>
       <p class="muted-sm" style="margin-bottom:14px">Escribe el dominio de un cliente potencial para enseñar al momento qué revisamos en su primera auditoría (incluye SEO, CMS y redirección HTTP→HTTPS).</p>
       <div style="display:flex;gap:8px">
@@ -983,12 +995,12 @@
   </div>
 
   <!-- MODAL: AÑADIR SERVICIO -->
-  <div id="modal-add" class="modal hidden">
+  <div id="modal-add" class="modal hidden" role="dialog" aria-modal="true" aria-label="Añadir nuevo servicio">
     <div class="modal-bg" onclick="closeModals()"></div>
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <h2 style="margin:0;font-family:var(--font-display);font-size:18px">Añadir nuevo servicio</h2>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()">✕</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()" aria-label="Cerrar">✕</button>
       </div>
       <div class="form-stack">
         <label class="field"><span>Nombre visible</span><input class="input" id="add-name" placeholder="Ej. Portal de Facturas" /></label>
@@ -1028,12 +1040,12 @@
   </div>
 
   <!-- MODAL: DIAGNÓSTICO DE SERVICIO -->
-  <div id="modal-detail" class="modal hidden">
+  <div id="modal-detail" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
     <div class="modal-bg" onclick="closeModals()"></div>
     <div class="modal-box" style="max-width:640px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <h2 id="detail-title" style="margin:0;font-family:var(--font-display);font-size:18px">Diagnóstico del servicio</h2>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()">✕</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()" aria-label="Cerrar">✕</button>
       </div>
       <div id="detail-body"></div>
     </div>
@@ -1048,6 +1060,7 @@
       miau: { name: "MiauWatch", color: "#E06D3B", domain: "estado.nortetech.es", footer: "Supervisión continua gestionada por el equipo de NorteTech con MiauWatch" },
       clinica: { name: "Clínica VitalSalud · IT", color: "#1F9D74", domain: "estado.clinicavitalsalud.es", footer: "Departamento de Sistemas · Clínica VitalSalud · Atención 24/7" },
       agencia: { name: "Estudio Brava IT", color: "#3B82F6", domain: "status.estudiobrava.es", footer: "Servicio gestionado por Estudio Brava · Soporte web y correo" },
+      vega: { name: "Estudio Jurídico Vega · IT", color: "#3B82F6", domain: "estado.vegayasoc.es", footer: "Supervisión web y correo corporativo · Estudio Jurídico Vega & Asoc." },
       bodega: { name: "Bodegas Ribera Digital", color: "#C2415C", domain: "estado.bodegasribera.es", footer: "Operaciones y Tienda Online · Bodegas Ribera S.A." }
     };
 
@@ -1428,7 +1441,7 @@
       { id: "nortetech", name: "NorteTech Comercio Digital S.L.", preset: "miau", plan: "PRO", sla: 99.9, uptime: 99.72, sec: 98, total: 19, up: 15, deg: 3, down: 1, openInc: 1, expDays: 14, expLabel: "SSL (14d)", status: "down", domain: "estado.nortetech.es", color: "#E06D3B" },
       { id: "clinica", name: "Clínica VitalSalud S.L.", preset: "clinica", plan: "PRO", sla: 99.9, uptime: 99.94, sec: 86, total: 14, up: 13, deg: 1, down: 0, openInc: 0, expDays: 9, expLabel: "SSL (9d)", status: "degraded", domain: "estado.clinicavitalsalud.es", color: "#1F9D74" },
       { id: "bodega", name: "Bodegas Ribera S.A.", preset: "bodega", plan: "STARTER", sla: 99.5, uptime: 99.81, sec: 82, total: 11, up: 10, deg: 1, down: 0, openInc: 0, expDays: 26, expLabel: "Dominio (26d)", status: "degraded", domain: "estado.bodegasribera.es", color: "#C2415C" },
-      { id: "brava", name: "Estudio Jurídico Vega & Asoc.", preset: "agencia", plan: "PRO", sla: 99.9, uptime: 100.0, sec: 97, total: 12, up: 12, deg: 0, down: 0, openInc: 0, expDays: 84, expLabel: "SSL (84d)", status: "up", domain: "status.estudiobrava.es", color: "#3B82F6" },
+      { id: "vega", name: "Estudio Jurídico Vega & Asoc.", preset: "vega", plan: "PRO", sla: 99.9, uptime: 100.0, sec: 97, total: 12, up: 12, deg: 0, down: 0, openInc: 0, expDays: 84, expLabel: "SSL (84d)", status: "up", domain: "estado.vegayasoc.es", color: "#3B82F6" },
       { id: "atlantico", name: "Logística Atlántico S.L.", preset: "agencia", plan: "AGENCY", sla: 99.95, uptime: 99.99, sec: 95, total: 22, up: 22, deg: 0, down: 0, openInc: 0, expDays: 112, expLabel: "Dominio (112d)", status: "up", domain: "estado.logisticaatlantico.es", color: "#0EA5E9" }
     ];
 
