@@ -1070,14 +1070,14 @@
   <!-- MODAL: REVISIÓN RÁPIDA DE DOMINIO -->
   <div id="modal-audit" class="modal hidden" role="dialog" aria-modal="true" aria-label="Revisión rápida de dominio">
     <div class="modal-bg" onclick="closeModals()"></div>
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:680px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 style="margin:0;font-family:var(--font-display);font-size:18px">Revisión rápida de dominio (11 controles)</h2>
+        <h2 style="margin:0;font-family:var(--font-display);font-size:18px">Revisión rápida de dominio en directo</h2>
         <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()" aria-label="Cerrar">✕</button>
       </div>
-      <p class="muted-sm" style="margin-bottom:14px">Escribe el dominio de un cliente potencial para enseñar al momento qué revisamos en su primera auditoría (incluye SEO, CMS y redirección HTTP→HTTPS).</p>
+      <p class="muted-sm" style="margin-bottom:14px">Escribe cualquier dominio real: consultamos <strong>en directo</strong> su DNS, servidores NS, correo (MX / SPF / DMARC), listas negras RBL y caducidad RDAP desde tu navegador. Los controles HTTP/SSL/cabeceras requieren el servidor MiauWatch (por restricciones CORS del navegador) y se muestran marcados aparte.</p>
       <div style="display:flex;gap:8px">
-        <input class="input" id="audit-input" placeholder="ejemplo.es" value="miempresa.es" style="flex:1" />
+        <input class="input" id="audit-input" placeholder="Ej. tuempresa.es o github.com" value="" style="flex:1" />
         <button class="btn btn-primary" id="run-audit-btn" type="button">Revisar ahora</button>
       </div>
       <div id="audit-output" style="margin-top:16px"></div>
@@ -1993,8 +1993,48 @@
       a.click();
     });
 
-    // Modales
+    // Modales · Auditoría híbrida real en directo (DNS-over-HTTPS + RDAP) + transparencia CORS
     let lastQuickAudit = null;
+
+    async function fetchJsonWithTimeout(url, headers = {}, timeoutMs = 5500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const resp = await fetch(url, { headers, signal: ctrl.signal });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function dohQuery(name, type) {
+      const q = `name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`;
+      try {
+        const data = await fetchJsonWithTimeout(
+          `https://cloudflare-dns.com/dns-query?${q}`,
+          { Accept: "application/dns-json" }
+        );
+        return { status: data.Status, answers: data.Answer || [] };
+      } catch (_) {
+        const data = await fetchJsonWithTimeout(`https://dns.google/resolve?${q}`);
+        return { status: data.Status, answers: data.Answer || [] };
+      }
+    }
+
+    function cleanTxtRecord(raw) {
+      const s = String(raw || "").trim();
+      const quoted = s.match(/"([^"]*)"/g);
+      if (quoted) return quoted.map(q => q.slice(1, -1)).join("");
+      return s.replace(/^"|"$/g, "");
+    }
+
+    function auditBadgeHtml(st) {
+      if (st === "server") {
+        return `<span class="status-badge status-maintenance"><span class="dot"></span>Solo servidor</span>`;
+      }
+      return badge(st);
+    }
 
     function openQuickAuditPDF() {
       if (!lastQuickAudit) { openPrintableReport("audit"); return; }
@@ -2004,78 +2044,249 @@
         ? `<span style="padding:2px 8px;border-radius:999px;background:#ECFDF5;color:#059669;font-weight:700;font-size:11.5px">Correcto</span>`
         : st === "degraded"
           ? `<span style="padding:2px 8px;border-radius:999px;background:#FFFBEB;color:#D97706;font-weight:700;font-size:11.5px">Mejorable</span>`
-          : `<span style="padding:2px 8px;border-radius:999px;background:#FEF2F2;color:#DC2626;font-weight:700;font-size:11.5px">Crítico</span>`;
-      const actionItems = a.checks
-        .filter(([, st]) => st !== "up")
-        .map(([name, st, msg]) => `<li><strong>${st === "down" ? "Prioridad alta" : "Recomendado"} (${esc(name)}):</strong> ${esc(msg)}</li>`)
+          : st === "down"
+            ? `<span style="padding:2px 8px;border-radius:999px;background:#FEF2F2;color:#DC2626;font-weight:700;font-size:11.5px">Crítico</span>`
+            : `<span style="padding:2px 8px;border-radius:999px;background:#F1F5F9;color:#475569;font-weight:700;font-size:11.5px">Requiere servidor</span>`;
+      const actionItems = a.liveChecks
+        .filter((it) => it.status === "down" || it.status === "degraded")
+        .map((it) => `<li><strong>${it.status === "down" ? "Prioridad alta" : "Recomendado"} (${esc(it.name)}):</strong> ${esc(it.msg)}</li>`)
         .join("");
       const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Auditoría · ${esc(a.domain)} · ${esc(brandState.name)}</title>
         <style>body{font-family:-apple-system,Segoe UI,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;color:#1A1917}
         .head{border-top:4px solid ${c};padding-top:16px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #E4E0D7;padding-bottom:16px;gap:12px}
         .brand{font-size:12px;font-weight:700;color:${c};letter-spacing:.04em}
         .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.card{border:1px solid #E4E0D7;border-radius:8px;padding:12px;background:#FAF8F4}
-        table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}th,td{padding:9px 10px;border-bottom:1px solid #E4E0D7;text-align:left;vertical-align:top}
+        table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;margin-bottom:20px}th,td{padding:9px 10px;border-bottom:1px solid #E4E0D7;text-align:left;vertical-align:top}
         th{background:#FAF8F4;font-size:11px;text-transform:uppercase;color:#68645B;letter-spacing:.04em}
+        .note{background:#FAF8F4;border:1px solid #E4E0D7;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#52525B;margin:14px 0}
         footer{margin-top:28px;font-size:12px;color:#68645B;border-top:1px solid #E4E0D7;padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         @media print{button{display:none!important}}</style></head><body>
         <div class="head">
           <div>
-            <div class="brand">${esc(brandState.name)} · Informe de Auditoría de Dominio</div>
+            <div class="brand">${esc(brandState.name)} · Auditoría de Dominio en Directo</div>
             <h1 style="margin:4px 0 2px;font-size:23px">${esc(a.domain)}</h1>
-            <div style="font-size:12.5px;color:#68645B">Revisión en directo de 11 controles · Emitido el ${esc(a.checkedAt)}</div>
+            <div style="font-size:12.5px;color:#68645B">Medición real DNS / Correo / RBL / RDAP · Emitido el ${esc(a.checkedAt)}</div>
           </div>
           <button onclick="window.print()" style="padding:8px 14px;background:${c};color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer">Imprimir / Guardar PDF</button>
         </div>
         <div class="cards">
-          <div class="card"><div style="font-size:11px;color:#68645B">Nota del dominio</div><strong style="font-size:20px">${a.score}/100 (${esc(a.grade)})</strong></div>
-          <div class="card"><div style="font-size:11px;color:#68645B">Controles revisados</div><strong style="font-size:20px">${a.checks.length}</strong></div>
+          <div class="card"><div style="font-size:11px;color:#68645B">Nota (controles en vivo)</div><strong style="font-size:20px">${a.score !== null ? `${a.score}/100 (${esc(a.grade)})` : "—"}</strong></div>
+          <div class="card"><div style="font-size:11px;color:#68645B">Medidos en directo</div><strong style="font-size:20px">${a.measuredCount}</strong></div>
           <div class="card"><div style="font-size:11px;color:#68645B">Correctos</div><strong style="font-size:20px;color:#059669">${a.upCount}</strong></div>
-          <div class="card"><div style="font-size:11px;color:#68645B">Puntos de mejora</div><strong style="font-size:20px;color:#D97706">${a.checks.length - a.upCount}</strong></div>
+          <div class="card"><div style="font-size:11px;color:#68645B">Hallazgos reales</div><strong style="font-size:20px;color:#D97706">${a.issueCount}</strong></div>
         </div>
         <h3>Plan de acción recomendado para ${esc(a.domain)}</h3>
-        <ul>${actionItems || `<li>No se detectaron hallazgos críticos ni mejoras pendientes en ${esc(a.domain)}.</li>`}</ul>
-        <h3>Detalle de los ${a.checks.length} controles evaluados</h3>
-        <table><thead><tr><th>Control</th><th>Estado</th><th>Resultado observado en ${esc(a.domain)}</th></tr></thead><tbody>
-        ${a.checks.map(([n, st, msg]) => `<tr><td><strong>${esc(n)}</strong></td><td>${statusPill(st)}</td><td>${esc(msg)}</td></tr>`).join("")}
+        <ul>${actionItems || `<li>Todos los controles medidos en directo en ${esc(a.domain)} están correctos. Activa el nodo servidor MiauWatch para auditar también SSL, cabeceras HTTP, SEO y CMS.</li>`}</ul>
+        <h3>1. Controles medidos EN DIRECTO (${a.liveChecks.length})</h3>
+        <table><thead><tr><th>Control</th><th>Estado</th><th>Resultado real observado en ${esc(a.domain)}</th></tr></thead><tbody>
+        ${a.liveChecks.map((it) => `<tr><td><strong>${esc(it.name)}</strong></td><td>${statusPill(it.status)}</td><td>${esc(it.msg)}</td></tr>`).join("")}
+        </tbody></table>
+        <h3>2. Controles profundos del servidor MiauWatch (${a.serverChecks.length})</h3>
+        <div class="note">Estos controles inspeccionan certificados TLS, cabeceras HTTP, <code>robots.txt</code>, formularios CMS y ficheros expuestos (<code>/.env</code>, <code>/.git</code>). El navegador bloquea esas lecturas entre dominios (CORS), por lo que se ejecutan en directo desde tu instancia privada de MiauWatch.</div>
+        <table><thead><tr><th>Control</th><th>Origen</th><th>Qué verifica el servidor MiauWatch</th></tr></thead><tbody>
+        ${a.serverChecks.map((it) => `<tr><td><strong>${esc(it.name)}</strong></td><td>${statusPill("server")}</td><td>${esc(it.msg)}</td></tr>`).join("")}
         </tbody></table>
         <footer><span>${esc(brandState.footer)}</span><span>Dominio auditado: ${esc(a.domain)}</span></footer></body></html>`;
-      window.open(URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" })), "_blank", "noopener");
+      const blobUrl = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const win = window.open(blobUrl, "_blank", "noopener");
+      if (!win) {
+        const dl = document.createElement("a");
+        dl.href = blobUrl;
+        dl.download = `auditoria-${a.domain}.html`;
+        dl.click();
+      }
     }
     window.openQuickAuditPDF = openQuickAuditPDF;
 
-    $("open-audit-btn").addEventListener("click", () => { $("audit-output").innerHTML = ""; $("modal-audit").classList.remove("hidden"); });
-    $("run-audit-btn").addEventListener("click", () => {
-      const dom = ($("audit-input").value.trim() || "miempresa.es").replace(/^https?:\/\//i, "").split("/")[0];
-      const checks = [
-        ["Web HTTPS", "up", `HTTP 200 OK en 158 ms (https://${dom}) · sin falsos 200 OK`],
-        ["Vigilancia SEO (robots.txt / noindex)", "up", `Indexable en Google · https://${dom}/robots.txt y sitemap.xml válidos`],
-        ["Salud CMS y Formulario de Contacto", "up", `CMS sano en ${dom} · sin modo mantenimiento · formulario /contacto OK`],
-        ["Redirección Canónica (HTTP→HTTPS)", "up", `301 permanente http://${dom} → https://${dom}/ sin bucles`],
-        ["Certificado SSL", "up", `Certificado válido para ${dom} (68 días restantes · TLS 1.3)`],
-        ["Cabeceras de Seguridad", "degraded", `Grado B (74/100) en https://${dom} · Falta Content-Security-Policy`],
-        ["Archivos Sensibles", "up", `Sin fugas en https://${dom}/.env, /.git/HEAD ni backups`],
-        ["Correo (MX / SPF / DMARC)", "degraded", `MX y SPF presentes en ${dom}; falta política DMARC activa`],
-        ["Listas Negras (RBL)", "up", `IP de correo de ${dom} limpia en las 4 listas principales`],
-        ["Caducidad de Dominio (RDAP)", "up", `Dominio ${dom} vence dentro de 184 días · Bloqueo activo`],
-        ["Autoridad DNS", "up", `2 servidores NS redundantes y SOA correcto para ${dom}`]
-      ];
-      const upCount = checks.filter(([, st]) => st === "up").length;
-      const score = Math.round((upCount * 100 + (checks.length - upCount) * 65) / checks.length);
-      const grade = score >= 95 ? "A+" : score >= 85 ? "A" : score >= 70 ? "B" : "C";
-      lastQuickAudit = {
-        domain: dom,
-        checkedAt: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC",
-        score,
-        grade,
-        upCount,
-        checks
-      };
-      $("audit-output").innerHTML = `<div class="simple-list">
-        ${checks.map(([n, st, msg]) => `<div class="simple-item"><div><strong>${esc(n)}</strong><div class="muted-sm">${esc(msg)}</div></div>${badge(st)}</div>`).join("")}
-      </div>
-      <div style="margin-top:12px;display:flex;justify-content:flex-end">
-        <button class="btn btn-primary btn-sm" type="button" onclick="openQuickAuditPDF()">Abrir PDF de ${esc(dom)} ↗</button>
-      </div>`;
+    $("open-audit-btn").addEventListener("click", () => { $("audit-output").innerHTML = ""; $("modal-audit").classList.remove("hidden"); $("audit-input")?.focus(); });
+    $("audit-input")?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); $("run-audit-btn").click(); } });
+    $("run-audit-btn").addEventListener("click", async () => {
+      const rawInput = $("audit-input").value.trim().toLowerCase();
+      const dom = rawInput.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].replace(/\.$/, "");
+      if (!dom || !dom.includes(".") || /\s/.test(dom)) {
+        toast("Escribe un dominio válido (ej. tuempresa.es o github.com).");
+        return;
+      }
+      const rootDom = dom.startsWith("www.") && dom.split(".").length >= 3 ? dom.slice(4) : dom;
+      const btn = $("run-audit-btn");
+      btn.disabled = true;
+      btn.textContent = "Consultando...";
+      $("audit-output").innerHTML = `<div class="muted-sm" style="padding:12px;border:1px solid var(--border);border-radius:8px">Consultando DNS real (A/NS/MX/SPF/DMARC), listas negras RBL y RDAP para <strong>${esc(dom)}</strong>...</div>`;
+
+      try {
+        const [resA, resAAAA, resNS, resMX, resTXT, resDMARC, rdapRes] = await Promise.all([
+          dohQuery(dom, "A").catch(() => null),
+          dohQuery(dom, "AAAA").catch(() => null),
+          dohQuery(rootDom, "NS").catch(() => null),
+          dohQuery(rootDom, "MX").catch(() => null),
+          dohQuery(rootDom, "TXT").catch(() => null),
+          dohQuery(`_dmarc.${rootDom}`, "TXT").catch(() => null),
+          fetchJsonWithTimeout(`https://rdap.org/domain/${encodeURIComponent(rootDom)}`, { Accept: "application/rdap+json" }, 5000).catch(() => null)
+        ]);
+
+        const liveChecks = [];
+
+        // 1. Resolución DNS (A / AAAA)
+        const ipsA = (resA?.answers || []).filter(a => a.type === 1).map(a => a.data);
+        const ipsAAAA = (resAAAA?.answers || []).filter(a => a.type === 28).map(a => a.data);
+        if (resA && resA.status === 3) {
+          liveChecks.push({ name: "Resolución DNS (A / AAAA)", status: "down", msg: `El dominio ${dom} no existe en DNS (NXDOMAIN).` });
+        } else if (ipsA.length || ipsAAAA.length) {
+          const summaryIps = [...ipsA.slice(0, 3), ...ipsAAAA.slice(0, 1)].join(", ");
+          liveChecks.push({ name: "Resolución DNS (A / AAAA)", status: "up", msg: `Resuelve en directo a ${summaryIps}${ipsA.length > 3 ? ` (+${ipsA.length - 3})` : ""}` });
+        } else if (resA) {
+          liveChecks.push({ name: "Resolución DNS (A / AAAA)", status: "degraded", msg: `Sin registros A/AAAA directos en ${dom} (puede usar CNAME o subdominio www).` });
+        } else {
+          liveChecks.push({ name: "Resolución DNS (A / AAAA)", status: "degraded", msg: "No se pudo consultar el resolver DNS-over-HTTPS desde este navegador." });
+        }
+
+        // 2. Autoridad DNS (NS)
+        const nsRecords = (resNS?.answers || []).filter(a => a.type === 2).map(a => String(a.data).replace(/\.$/, ""));
+        if (resNS && resNS.status === 3) {
+          liveChecks.push({ name: "Autoridad DNS (NS)", status: "down", msg: `Dominio raíz ${rootDom} no encontrado en DNS (NXDOMAIN).` });
+        } else if (nsRecords.length >= 2) {
+          liveChecks.push({ name: "Autoridad DNS (NS)", status: "up", msg: `${nsRecords.length} servidores NS redundantes: ${nsRecords.slice(0, 3).join(", ")}` });
+        } else if (nsRecords.length === 1) {
+          liveChecks.push({ name: "Autoridad DNS (NS)", status: "degraded", msg: `Solo 1 servidor NS (${nsRecords[0]}); sin redundancia DNS.` });
+        } else {
+          liveChecks.push({ name: "Autoridad DNS (NS)", status: "down", msg: `Sin registros NS autoritativos visibles para ${rootDom}.` });
+        }
+
+        // 3. Correo Corporativo (MX / SPF / DMARC)
+        const mxRecords = (resMX?.answers || [])
+          .filter(a => a.type === 15)
+          .map(a => String(a.data).split(/\s+/).pop().replace(/\.$/, ""))
+          .filter(Boolean);
+        const txtRecords = (resTXT?.answers || []).filter(a => a.type === 16).map(a => cleanTxtRecord(a.data));
+        const spfRec = txtRecords.find(t => t.toLowerCase().startsWith("v=spf1"));
+        const dmarcRecords = (resDMARC?.answers || []).filter(a => a.type === 16).map(a => cleanTxtRecord(a.data));
+        const dmarcRec = dmarcRecords.find(t => t.toLowerCase().startsWith("v=dmarc1"));
+        const dmarcPolicy = dmarcRec ? ((dmarcRec.match(/;\s*p=([a-z]+)/i) || dmarcRec.match(/\bp=([a-z]+)/i) || [])[1] || "none").toLowerCase() : null;
+        const spfStrict = spfRec ? (/\-all\b/i.test(spfRec) ? "-all" : /~all\b/i.test(spfRec) ? "~all" : "débil") : null;
+
+        if (resA && resA.status === 3 && !mxRecords.length) {
+          liveChecks.push({ name: "Correo Corporativo (MX / SPF / DMARC)", status: "down", msg: `Dominio ${rootDom} inexistente; sin configuración de correo.` });
+        } else {
+          const missing = [];
+          if (!mxRecords.length) missing.push("sin MX");
+          if (!spfRec) missing.push("falta SPF");
+          else if (spfStrict === "débil") missing.push("SPF permisivo");
+          if (!dmarcRec) missing.push("falta DMARC");
+          else if (dmarcPolicy === "none") missing.push("DMARC en p=none (pasivo)");
+
+          const mxInfo = mxRecords.length ? `MX: ${mxRecords[0]}${mxRecords.length > 1 ? ` (+${mxRecords.length - 1})` : ""}` : "Sin MX";
+          const spfInfo = spfRec ? `SPF (${spfStrict})` : "Sin SPF";
+          const dmarcInfo = dmarcRec ? `DMARC (p=${dmarcPolicy})` : "Sin DMARC";
+          const emailStatus = missing.length === 0 ? "up" : "degraded";
+          liveChecks.push({
+            name: "Correo Corporativo (MX / SPF / DMARC)",
+            status: emailStatus,
+            msg: `${mxInfo} · ${spfInfo} · ${dmarcInfo}${missing.length ? ` — Revisar: ${missing.join(", ")}` : " — Protegido contra suplantación"}`
+          });
+        }
+
+        // 4. Listas Negras RBL (sobre IPv4 del primer MX o IPv4 de la web)
+        let targetIpForRbl = ipsA[0] || "";
+        if (mxRecords.length) {
+          const mxA = await dohQuery(mxRecords[0], "A").catch(() => null);
+          const mxIps = (mxA?.answers || []).filter(a => a.type === 1).map(a => a.data);
+          if (mxIps.length) targetIpForRbl = mxIps[0];
+        }
+        if (targetIpForRbl && /^\d+\.\d+\.\d+\.\d+$/.test(targetIpForRbl)) {
+          const rev = targetIpForRbl.split(".").reverse().join(".");
+          const zones = [
+            ["SpamCop", `${rev}.bl.spamcop.net`],
+            ["Barracuda", `${rev}.b.barracudacentral.org`]
+          ];
+          const rblResults = await Promise.all(zones.map(([, qn]) => dohQuery(qn, "A").catch(() => null)));
+          const listedIn = [];
+          rblResults.forEach((r, idx) => {
+            const hits = (r?.answers || []).filter(a => a.type === 1 && /^127\./.test(a.data) && !/^127\.255\.255\./.test(a.data));
+            if (hits.length) listedIn.push(zones[idx][0]);
+          });
+          if (listedIn.length) {
+            liveChecks.push({ name: "Reputación IP / Listas Negras (RBL)", status: "down", msg: `IP ${targetIpForRbl} listada en: ${listedIn.join(", ")}.` });
+          } else {
+            liveChecks.push({ name: "Reputación IP / Listas Negras (RBL)", status: "up", msg: `IP ${targetIpForRbl} limpia en SpamCop y Barracuda RBL.` });
+          }
+        } else {
+          liveChecks.push({ name: "Reputación IP / Listas Negras (RBL)", status: "server", msg: "Sin IPv4 pública directa para consulta RBL desde navegador." });
+        }
+
+        // 5. Caducidad de Dominio (RDAP)
+        if (rdapRes && Array.isArray(rdapRes.events)) {
+          const expEv = rdapRes.events.find(e => e.eventAction === "expiration");
+          if (expEv && expEv.eventDate) {
+            const expDate = new Date(expEv.eventDate);
+            const daysLeft = Math.floor((expDate.getTime() - Date.now()) / 86400000);
+            const dateStr = expEv.eventDate.slice(0, 10);
+            const locked = (rdapRes.status || []).some(s => /transfer prohibited/i.test(s));
+            const st = daysLeft <= 7 ? "down" : daysLeft <= 30 ? "degraded" : "up";
+            liveChecks.push({
+              name: "Caducidad de Dominio (RDAP)",
+              status: st,
+              msg: `Vence el ${dateStr} (${daysLeft} días restantes)${locked ? " · Bloqueo de transferencia activo" : " · Sin bloqueo de transferencia visible"}`
+            });
+          } else {
+            liveChecks.push({ name: "Caducidad de Dominio (RDAP)", status: "server", msg: `RDAP respondió para ${rootDom} sin fecha de expiración pública; el servidor MiauWatch la verifica por WHOIS.` });
+          }
+        } else {
+          liveChecks.push({ name: "Caducidad de Dominio (RDAP)", status: "server", msg: `RDAP público no disponible para ${rootDom} (p. ej. dominios .es); el servidor MiauWatch realiza la consulta directa.` });
+        }
+
+        // Controles que requieren el servidor MiauWatch (el navegador no puede leerlos por CORS)
+        const serverChecks = [
+          { name: "Web HTTPS y Latencia (DNS / TCP / TLS / TTFB)", status: "server", msg: `Comprueba HTTP 200 real, falsos 200 OK y tiempos de https://${dom} desde el servidor MiauWatch.` },
+          { name: "Certificado SSL / TLS", status: "server", msg: `Inspecciona cadena TLS, emisor y días exactos hasta caducidad en ${dom}:443.` },
+          { name: "Cabeceras de Seguridad HTTP", status: "server", msg: `Audita HSTS, Content-Security-Policy, X-Frame-Options y nota A–F en https://${dom}.` },
+          { name: "Vigilancia SEO (robots.txt / noindex / sitemap)", status: "server", msg: `Verifica que https://${dom}/robots.txt y el HTML no bloqueen a Google.` },
+          { name: "Salud CMS y Formulario de Contacto", status: "server", msg: `Detecta modo mantenimiento, errores PHP/BD y estado de /wp-json/ y formularios.` },
+          { name: "Redirección HTTP→HTTPS y Archivos Sensibles", status: "server", msg: `Valida 301 permanente http://${dom} → https://${dom} y ausencia de /.env o /.git expuestos.` }
+        ];
+
+        const measured = liveChecks.filter(it => it.status !== "server");
+        const upCount = measured.filter(it => it.status === "up").length;
+        const issueCount = measured.filter(it => it.status === "degraded" || it.status === "down").length;
+        const score = measured.length
+          ? Math.round(measured.reduce((acc, it) => acc + (it.status === "up" ? 100 : it.status === "degraded" ? 65 : 15), 0) / measured.length)
+          : null;
+        const grade = score === null ? "—" : score >= 95 ? "A+" : score >= 85 ? "A" : score >= 70 ? "B" : score >= 55 ? "C" : "D";
+
+        lastQuickAudit = {
+          domain: dom,
+          checkedAt: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC",
+          score,
+          grade,
+          measuredCount: measured.length,
+          upCount,
+          issueCount,
+          liveChecks,
+          serverChecks
+        };
+
+        $("audit-output").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+            <strong style="font-size:13px">Medido EN DIRECTO para ${esc(dom)} (${measured.length} controles reales)</strong>
+            <span class="type-chip">Nota en vivo: ${score !== null ? `${score}/100 (${grade})` : "—"}</span>
+          </div>
+          <div class="simple-list">
+            ${liveChecks.map(it => `<div class="simple-item"><div><strong>${esc(it.name)}</strong> <span class="type-chip" style="font-size:10px">${it.status === "server" ? "Servidor" : "EN DIRECTO"}</span><div class="muted-sm">${esc(it.msg)}</div></div>${auditBadgeHtml(it.status)}</div>`).join("")}
+          </div>
+          <div style="margin-top:14px;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--ink-muted)">
+            Controles adicionales desde tu servidor MiauWatch (bloqueados en navegador por CORS):
+          </div>
+          <div class="simple-list">
+            ${serverChecks.map(it => `<div class="simple-item"><div><strong>${esc(it.name)}</strong><div class="muted-sm">${esc(it.msg)}</div></div>${auditBadgeHtml("server")}</div>`).join("")}
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:flex-end">
+            <button class="btn btn-primary btn-sm" type="button" onclick="openQuickAuditPDF()">Abrir PDF real de ${esc(dom)} ↗</button>
+          </div>`;
+      } catch (err) {
+        $("audit-output").innerHTML = `<div class="muted-sm" style="color:var(--down)">No se pudo completar la consulta en directo: ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Revisar ahora";
+      }
     });
 
     $("open-add-btn").addEventListener("click", () => $("modal-add").classList.remove("hidden"));
