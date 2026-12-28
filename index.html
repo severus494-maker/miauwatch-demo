@@ -598,6 +598,7 @@
         <button class="nav-item" data-view="portfolio"><span>Cartera de clientes</span><span class="badge-num" id="nav-port-count">3</span></button>
         <button class="nav-item" data-view="reports">Informes y PDFs</button>
         <button class="nav-item" data-view="whitelabel">Marca Blanca</button>
+        <button class="nav-item" data-view="team">Equipo y acceso</button>
         <button class="nav-item" data-view="roi">Calculadora ROI</button>
         <button class="nav-item" data-view="catalog">Qué revisamos y planes</button>
       </nav>
@@ -701,7 +702,10 @@
             <button class="pill" data-cat="procesos">Procesos</button>
             <button class="pill pill-alert" id="btn-only-problems" type="button">Solo con problemas (4)</button>
           </div>
-          <input class="input" id="mon-search" type="search" placeholder="Buscar servicio o dominio..." style="min-width:230px" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input class="input" id="mon-search" type="search" placeholder="Buscar servicio o dominio..." style="min-width:210px" />
+            <button class="btn btn-primary btn-sm" id="open-pack-btn" type="button">Alta por pack (1 clic)</button>
+          </div>
         </div>
         <div id="monitors-container"></div>
       </section>
@@ -754,6 +758,30 @@
             <div class="metric-cell"><div class="kpi-label">Mantenimientos</div><div class="kpi-value">1</div><div class="kpi-sub">Excluido del cómputo SLA</div></div>
           </div>
           <div class="table-wrap" id="report-table"></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head">
+            <div>
+              <h2>Envío automático por correo (SMTP)</h2>
+              <p class="muted-sm">Envía el informe SLA con tu Marca Blanca cada semana o cada mes sin intervención manual.</p>
+            </div>
+            <span class="status-badge status-up"><span class="dot"></span>Programación activa</span>
+          </div>
+          <div class="form-row">
+            <label class="field"><span>Frecuencia</span>
+              <select class="select" id="demo-rep-freq">
+                <option value="weekly">Semanal (cada lunes · últimos 7 días)</option>
+                <option value="monthly" selected>Mensual (día 1 · últimos 30 días)</option>
+              </select>
+            </label>
+            <label class="field"><span>Destinatarios (separados por coma)</span>
+              <input class="input" id="demo-rep-rec" value="gerencia@nortetech.es, operaciones@nortetech.es" />
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn btn-primary btn-sm" type="button" onclick="toast('Programación guardada (' + document.getElementById('demo-rep-freq').value + ').')">Guardar programación</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="toast('Informe ejecutivo Marca Blanca enviado vía SMTP/STARTTLS a ' + document.getElementById('demo-rep-rec').value)">Enviar informe ahora</button>
+          </div>
         </div>
       </section>
 
@@ -941,6 +969,41 @@
           </div>
         </div>
       </section>
+      <!-- VISTA 9: EQUIPO Y ACCESO -->
+      <section id="view-team" class="hidden">
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Equipo y clientes con acceso</h2>
+                <p class="muted-sm">Alta de usuarios <strong>viewer</strong> (solo lectura) o <strong>admin</strong> con enlace de activación SMTP en 1 clic.</p>
+              </div>
+            </div>
+            <div class="simple-list" id="demo-team-list" style="margin-bottom:16px"></div>
+            <div class="form-stack">
+              <div class="form-row">
+                <label class="field"><span>Correo corporativo</span><input class="input" id="demo-team-email" type="email" placeholder="direccion@cliente.es" /></label>
+                <label class="field"><span>Rol</span>
+                  <select class="select" id="demo-team-role">
+                    <option value="viewer">Viewer (solo lectura)</option>
+                    <option value="admin">Administrador</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn btn-primary btn-sm" id="demo-team-add-btn" type="button">+ Enviar invitación por correo</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Seguridad y sesiones activas</h2>
+                <p class="muted-sm">Login email + contraseña (scrypt), cookie HttpOnly 7d, CSRF y recuperación por correo.</p>
+              </div>
+            </div>
+            <div class="simple-list" id="demo-sessions-list"></div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -974,6 +1037,33 @@
     <div style="margin-top:28px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <span id="st-footer">Supervisión continua gestionada por el equipo de NorteTech con MiauWatch</span>
       <span style="color:var(--brand);font-weight:600">Vista pública segura · Sin URLs ni datos internos</span>
+    </div>
+  </div>
+
+  <!-- MODAL: ALTA RÁPIDA POR PACK (1 CLIC) -->
+  <div id="modal-pack" class="modal hidden" role="dialog" aria-modal="true" aria-label="Alta rápida por pack">
+    <div class="modal-bg" onclick="closeModals()"></div>
+    <div class="modal-box" style="max-width:600px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="margin:0;font-family:var(--font-display);font-size:18px">Alta rápida por pack (1 clic)</h2>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModals()" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted-sm" style="margin-bottom:12px">Escribe el dominio de un nuevo cliente y añade de golpe todos los controles recomendados sin duplicar existentes.</p>
+      <div class="form-stack">
+        <label class="field"><span>Plantilla de cliente</span>
+          <select class="select" id="demo-pack-select">
+            <option value="wp">Pack WordPress / WooCommerce (9 controles)</option>
+            <option value="pyme">Pack Pyme Web + Correo (8 controles)</option>
+            <option value="saas">Pack API / SaaS Producción (6 controles)</option>
+          </select>
+        </label>
+        <label class="field"><span>Dominio del cliente</span><input class="input" id="demo-pack-domain" value="www.tiendanueva.es" placeholder="www.cliente.es" /></label>
+        <div id="demo-pack-preview" class="muted-sm" style="padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2)"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+          <button class="btn btn-ghost" type="button" onclick="closeModals()">Cancelar</button>
+          <button class="btn btn-primary" id="demo-pack-apply-btn" type="button">Crear controles del pack</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1150,6 +1240,7 @@
       $("modal-audit").classList.add("hidden");
       $("modal-add").classList.add("hidden");
       $("modal-detail").classList.add("hidden");
+      $("modal-pack").classList.add("hidden");
     }
     window.closeModals = closeModals;
 
@@ -1672,18 +1763,131 @@
         reports: ["Informes y PDFs", "Documentos con tu marca listos para enviar a dirección o al cliente."],
         alerts: ["Avisos y mantenimiento", "Dónde enviamos las alertas y ventanas planificadas para no molestar."],
         whitelabel: ["Marca Blanca", "Pon tu logotipo, color y dominio propio en el panel, estado público y PDFs."],
+        team: ["Equipo y acceso", "Gestiona usuarios viewer/admin, invitaciones por correo y sesiones activas."],
         roi: ["Calculadora ROI", "Pon cifras reales al coste de una caída para justificar el servicio en minutos."],
         catalog: ["Qué revisamos y planes", "Los 18 tipos de control incluidos y tarifas orientativas."]
       };
       $("page-title").textContent = meta[view][0];
       $("page-sub").textContent = meta[view][1];
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      ["overview","monitors","portfolio","incidents","reports","alerts","whitelabel","roi","catalog"].forEach(v =>
+      ["overview","monitors","portfolio","incidents","reports","alerts","whitelabel","team","roi","catalog"].forEach(v =>
         $(`view-${v}`).classList.toggle("hidden", v !== view)
       );
       if (view === "roi") renderROI();
       if (view === "portfolio") renderPortfolio();
+      if (view === "team") renderDemoTeam();
     }
+
+    const DEMO_PACKS = {
+      wp: [
+        { label: "Web Principal", type: "http", cat: "web" },
+        { label: "Salud WordPress y Contacto", type: "cms_health", cat: "web" },
+        { label: "Vigilancia SEO (robots / noindex)", type: "seo_guard", cat: "web" },
+        { label: "Redirección Canónica HTTPS", type: "canonical_redirect", cat: "infraestructura" },
+        { label: "Certificado SSL/TLS", type: "ssl", cat: "seguridad" },
+        { label: "Cabeceras de Seguridad", type: "security_headers", cat: "seguridad" },
+        { label: "Archivos Sensibles Expuestos", type: "exposed_files", cat: "seguridad" },
+        { label: "Caducidad de Dominio (RDAP)", type: "domain_rdap", cat: "infraestructura" },
+        { label: "Correo Corporativo (MX/SPF/DMARC)", type: "email_security", cat: "correo" }
+      ],
+      pyme: [
+        { label: "Web Corporativa", type: "http", cat: "web" },
+        { label: "Redirección Canónica HTTPS", type: "canonical_redirect", cat: "infraestructura" },
+        { label: "Certificado SSL/TLS", type: "ssl", cat: "seguridad" },
+        { label: "Cabeceras de Seguridad", type: "security_headers", cat: "seguridad" },
+        { label: "Archivos Sensibles Expuestos", type: "exposed_files", cat: "seguridad" },
+        { label: "Caducidad de Dominio (RDAP)", type: "domain_rdap", cat: "infraestructura" },
+        { label: "Seguridad de Correo (MX/SPF/DMARC)", type: "email_security", cat: "correo" },
+        { label: "Reputación IP / Listas Negras RBL", type: "email_rbl", cat: "correo" }
+      ],
+      saas: [
+        { label: "Endpoint Principal", type: "http", cat: "apis" },
+        { label: "Rendimiento y Latencia SLA", type: "latency_sla", cat: "apis" },
+        { label: "Certificado SSL/TLS", type: "ssl", cat: "seguridad" },
+        { label: "Cabeceras de Seguridad", type: "security_headers", cat: "seguridad" },
+        { label: "Resolución DNS (Registro A)", type: "dns", cat: "infraestructura" },
+        { label: "Caducidad de Dominio (RDAP)", type: "domain_rdap", cat: "infraestructura" }
+      ]
+    };
+
+    function renderDemoPackPreview() {
+      const key = $("demo-pack-select").value;
+      const dom = ($("demo-pack-domain").value.trim().replace(/^https?:\/\//i, "").split("/")[0]) || "cliente.es";
+      const items = DEMO_PACKS[key] || [];
+      $("demo-pack-preview").innerHTML = `<ul style="margin:0;padding-left:18px;display:grid;gap:3px">${items.map(it => `<li><strong>${esc(it.label)} · ${esc(dom)}</strong> <span class="muted-sm">(${esc(it.type)})</span></li>`).join("")}</ul>`;
+    }
+    $("open-pack-btn")?.addEventListener("click", () => { renderDemoPackPreview(); $("modal-pack").classList.remove("hidden"); });
+    $("demo-pack-select")?.addEventListener("change", renderDemoPackPreview);
+    $("demo-pack-domain")?.addEventListener("input", renderDemoPackPreview);
+    $("demo-pack-apply-btn")?.addEventListener("click", () => {
+      const key = $("demo-pack-select").value;
+      const dom = ($("demo-pack-domain").value.trim().replace(/^https?:\/\//i, "").split("/")[0]) || "cliente.es";
+      const items = DEMO_PACKS[key] || [];
+      let created = 0;
+      items.forEach(it => {
+        const name = `${it.label} · ${dom}`;
+        if (monitors.some(m => m.name === name)) return;
+        monitors.push({
+          id: Date.now() + created,
+          name,
+          short: it.label.split(" ")[0],
+          type: it.type,
+          cat: it.cat,
+          target: it.type === "ssl" ? `${dom}:443` : (["domain_rdap","email_security","email_rbl","dns"].includes(it.type) ? dom.replace(/^www\./, "") : `https://${dom}`),
+          status: "up",
+          latency: 95 + created * 14,
+          uptime: 100.0,
+          summary: `Control ${it.type} activo y verificado`
+        });
+        created++;
+      });
+      closeModals();
+      renderAll();
+      toast(`Pack aplicado en ${dom}: ${created} controles añadidos en 1 clic.`);
+    });
+
+    const demoTeam = [
+      { email: "carlos.ruiz@nortetech.es", role: "admin", status: "Contraseña activa · 2 sesiones" },
+      { email: "direccion@nortetech.es", role: "viewer", status: "Solo lectura · acceso por cookie HttpOnly" },
+      { email: "soporte@estudiobrava.es", role: "admin", status: "Técnico de guardia" }
+    ];
+    const demoSessions = [
+      { id: "s1", ua: "Chrome · Oficina Madrid", exp: "2027-01-04 09:15 UTC", current: true },
+      { id: "s2", ua: "Safari · iPhone Guardia", exp: "2027-01-03 21:40 UTC", current: false }
+    ];
+
+    function renderDemoTeam() {
+      $("demo-team-list").innerHTML = demoTeam.map((m, idx) => `<div class="simple-item">
+        <div><strong>${esc(m.email)}</strong> <span class="type-chip">${esc(m.role)}</span><div class="muted-sm">${esc(m.status)}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-secondary" type="button" onclick="demoToggleRole(${idx})">${m.role === "admin" ? "Pasar a viewer" : "Hacer admin"}</button>
+        </div>
+      </div>`).join("");
+      $("demo-sessions-list").innerHTML = demoSessions.map((s, idx) => `<div class="simple-item">
+        <div><strong>${esc(s.ua)}</strong> ${s.current ? '<span class="type-chip">Actual</span>' : ""}<div class="muted-sm">Caduca: ${esc(s.exp)}</div></div>
+        <button class="btn btn-sm btn-ghost" type="button" onclick="demoRevokeSession(${idx})">Cerrar</button>
+      </div>`).join("") || '<div class="muted-sm">Sin sesiones abiertas.</div>';
+    }
+    window.demoToggleRole = (idx) => {
+      if (!demoTeam[idx]) return;
+      demoTeam[idx].role = demoTeam[idx].role === "admin" ? "viewer" : "admin";
+      renderDemoTeam();
+      toast(`Rol de ${demoTeam[idx].email} actualizado a ${demoTeam[idx].role}.`);
+    };
+    window.demoRevokeSession = (idx) => {
+      const removed = demoSessions.splice(idx, 1)[0];
+      renderDemoTeam();
+      if (removed) toast(`Sesión "${removed.ua}" cerrada de inmediato.`);
+    };
+    $("demo-team-add-btn")?.addEventListener("click", () => {
+      const email = $("demo-team-email").value.trim().toLowerCase();
+      if (!email || !email.includes("@")) { toast("Introduce un correo válido."); return; }
+      const role = $("demo-team-role").value;
+      demoTeam.push({ email, role, status: "Invitación enviada por SMTP (enlace 24h)" });
+      $("demo-team-email").value = "";
+      renderDemoTeam();
+      toast(`Invitación SMTP enviada a ${email} con rol ${role}.`);
+    });
 
     document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
     document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.jump)));
